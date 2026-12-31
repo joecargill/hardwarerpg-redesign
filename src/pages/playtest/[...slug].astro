@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("playtest");
+
+  return entries.map((entry) => {
+    const cleanId = entry.id.replace(/(?:^|\/)index$/, "");
+    const slug = cleanId === "" ? undefined : cleanId;
+
+    return {
+      params: { slug },
+      props: { entry, entries },
+    };
+  });
+}
+
+const { entry, entries } = Astro.props;
+const { Content } = await render(entry);
+
+const normalizeId = (id: string) => id.replace(/(?:^|\/)index$/, "");
+const toHref = (id: string) => {
+  const cleanId = normalizeId(id);
+  return cleanId === "" ? "/playtest/" : `/playtest/${cleanId}/`;
+};
+
+const pageId = normalizeId(entry.id);
+const sortByOrder = (a: (typeof entries)[number], b: (typeof entries)[number]) =>
+  (a.data.order ?? 999) - (b.data.order ?? 999) ||
+  a.data.title.localeCompare(b.data.title);
+
+const childEntries =
+  pageId === ""
+    ? entries
+        .filter((item) => {
+          const id = normalizeId(item.id);
+          return id !== "" && !id.includes("/");
+        })
+        .sort(sortByOrder)
+    : entries
+        .filter((item) => {
+          const id = normalizeId(item.id);
+          return id.startsWith(`${pageId}/`) && !id.slice(pageId.length + 1).includes("/");
+        })
+        .sort(sortByOrder);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{entry.data.title} | Hardware</title>
+    {entry.data.description && (
+      <meta name="description" content={entry.data.description} />
+    )}
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Site">
+        <a href="/">Home</a> ·
+        <a href="/playtest/">Playtest Rules</a> ·
+        <a href="https://terminal.hardwarerpg.com">Terminal</a>
+      </nav>
+    </header>
+    <main>
+      <h1>{entry.data.title}</h1>
+      <Content />
+      {childEntries.length > 0 && (
+        <section aria-label="Section pages">
+          <h2>Pages</h2>
+          <ul>
+            {childEntries.map((item) => (
+              <li>
+                <a href={toHref(item.id)}>{item.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  </body>
+</html>
