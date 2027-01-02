@@ -192,6 +192,18 @@
     border-color: var(--ds-line-strong);
   }
 
+  .status-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    max-width: 70ch;
+    padding: 0.875rem 1rem;
+    background-color: var(--ds-surface-well);
+    border: 1px solid var(--ds-line);
+    border-left: 4px solid var(--ds-line-strong);
+    color: var(--ds-ink);
+  }
+
   .panel-module {
     --module-cut: 16px;
     border: 1px solid var(--ds-line-strong);

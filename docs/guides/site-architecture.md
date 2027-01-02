@@ -38,7 +38,7 @@ docs/                   # Engineering documentation (never published)
 
 ## 3. Content Separation Contract
 
-1. **Pure Markdown in `rules/playtest/`:** Rules files use standard Astro minimal YAML frontmatter (`title`, optional `description`, optional `order`) validated by `src/content.config.ts` — no third-party layout or CMS frontmatter keys (`layout`, `parent`, `has_children`, `nav_order`, `redirect_from`), no `.mdx`, and no Astro imports or HTML/CSS layout coupling. The Astro layout renders `<h1>{entry.data.title}</h1>`, Markdown bodies start at `##`, and directory structure defines section hierarchy.
+1. **Pure Markdown in `rules/playtest/`:** Rules files use standard Astro minimal YAML frontmatter (`title`, optional `description`, optional `order`, optional `wip` boolean or custom notice string) validated by `src/content.config.ts` — no third-party layout or CMS frontmatter keys (`layout`, `parent`, `has_children`, `nav_order`, `redirect_from`), no `.mdx`, and no Astro imports or HTML/CSS layout coupling. The Astro layout renders `<h1>{entry.data.title}</h1>`, Markdown bodies start at `##`, and directory structure defines section hierarchy.
 2. **URL Mapping:** All playtest rules are served under `/playtest/` (e.g. `rules/playtest/index.md` → `/playtest/`, `rules/playtest/core-rules.md` → `/playtest/core-rules/`, `rules/playtest/marketplace/armory.md` → `/playtest/marketplace/armory/`).
 3. **WIP Isolation:** `rules/playtest/wip/` is ignored in `.gitignore` and excluded from `src/content.config.ts` (`!**/wip/**`).
 4. **Docs Exclusion:** `AGENTS.md`, `CONTRIBUTING.md`, and `docs/` live outside `src/pages/` and `rules/`, ensuring they are never emitted into `dist/` or indexed by Pagefind.
