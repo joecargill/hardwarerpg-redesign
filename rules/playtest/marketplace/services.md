@@ -9,7 +9,7 @@ order: 3
 
 #### Ground
 
-|                                 |        |
+| Ground                          | Cost   |
 | ------------------------------- | ------ |
 | Metro ticket                    | 20     |
 | Taxi service                    | 50     |
@@ -21,7 +21,7 @@ order: 3
 
 #### Air
 
-|                                                   |         |
+| Type                                              | Cost    |
 | ------------------------------------------------- | ------- |
 | Aerial Taxi service                               | 500     |
 | Helicopter (1 Armor, 6 slots)                     | 100,000 |
@@ -29,7 +29,7 @@ order: 3
 
 #### Water
 
-|                        |        |
+| Type                   | Cost   |
 | ---------------------- | ------ |
 | Fishing Boat (4 slots) | 1,000  |
 | Canal Boat (8 slots)   | 6,000  |
@@ -38,7 +38,7 @@ order: 3
 
 ## Housing
 
-|                                            |        |
+| Type                                       | Cost   |
 | ------------------------------------------ | ------ |
 | Coffin Hotel (per night)                   | 25     |
 | Luxury Hotel (per night)                   | 250    |
@@ -49,8 +49,8 @@ order: 3
 
 ## Food
 
-|                 |     |
-| --------------- | --- |
+| Type            | Cost |
+| --------------- | ---- |
 | Kibble          | 2   |
 | Streetfood      | 10  |
 | Diner meal      | 50  |
@@ -58,14 +58,14 @@ order: 3
 
 ## Recovery
 
-|                                           |     |
-| ----------------------------------------- | --- |
+| Type                                      | Cost |
+| ----------------------------------------- | ---- |
 | Medical Treatment at Hospital (per night) | 200 |
 | Therapy in Rehab (per night)              | 100 |
 
 ## Cyberware
 
-|                   |                                    |
+| Type              | Cost                               |
 | ----------------- | ---------------------------------- |
 | Install cyberware | 10% item price (max 1000 total)    |
 | Repair cyberware  | 10% item price (max 1000 per item) |
@@ -74,7 +74,7 @@ order: 3
 
 Expensive and risky, rebuilds an aspect of your body from the ground up. Recovery in one week. No refunds.
 
-|                        |                                                   |        |
+| Type                   | Description                                       | Cost   |
 | ---------------------- | ------------------------------------------------- | ------ |
 | Muscular Recomposition | Roll 3d6, taking the result as your new Base BOD. | 25,000 |
 | Tendon Recalibration   | Roll 3d6, taking the result as your new Base AGL. | 25,000 |
@@ -85,7 +85,7 @@ Expensive and risky, rebuilds an aspect of your body from the ground up. Recover
 
 Priced per day, with additional hazard pay for dangerous jobs - typically getting a cut. May work for less upfront if offered a larger cut.
 
-|             |       |
+| Type        | Cost  |
 | ----------- | ----- |
 | Local Guide | 500   |
 | Bodyguard   | 500   |
