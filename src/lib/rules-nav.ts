@@ -1,4 +1,4 @@
-import type { CollectionEntry } from "astro:content";
+import { getCollection, render, type CollectionEntry } from "astro:content";
 
 export interface RulesHeading {
   depth: 2 | 3;
@@ -34,6 +34,24 @@ export function sortRulesEntries(
     (a.data.order ?? 999) - (b.data.order ?? 999) ||
     a.data.title.localeCompare(b.data.title)
   );
+}
+
+export function selectTocHeadings(
+  headings: ReadonlyArray<{ depth: number; slug: string; text: string }>
+): RulesHeading[] {
+  const h2Count = headings.filter((h) => h.depth === 2).length;
+  const includeH3 = h2Count <= 2;
+
+  return headings
+    .filter(
+      (h): h is RulesHeading =>
+        h.depth === 2 || (includeH3 && h.depth === 3)
+    )
+    .map((h) => ({
+      depth: h.depth,
+      slug: h.slug,
+      text: h.text,
+    }));
 }
 
 export function buildRulesNavTree(
@@ -89,4 +107,19 @@ export function buildRulesNavTree(
   }
 
   return { root, sections, flatPages };
+}
+
+export async function loadRulesNavWithHeadings() {
+  const entries = await getCollection("playtest");
+  const headingsById = new Map<string, RulesHeading[]>();
+
+  await Promise.all(
+    entries.map(async (entry) => {
+      const { headings } = await render(entry);
+      headingsById.set(entry.id, selectTocHeadings(headings));
+    })
+  );
+
+  const tree = buildRulesNavTree(entries, headingsById);
+  return { entries, ...tree };
 }

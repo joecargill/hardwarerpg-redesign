@@ -1,0 +1,342 @@
+---
+import type { RulesNavItem } from "../lib/rules-nav";
+
+interface Props {
+  root: RulesNavItem | null;
+  sections: RulesNavItem[];
+  currentHref: string;
+  idPrefix: string;
+  showRoot?: boolean;
+  variant?: "sidebar" | "drawer";
+}
+
+const {
+  root,
+  sections,
+  currentHref,
+  idPrefix,
+  showRoot = true,
+  variant = "sidebar",
+} = Astro.props;
+const isDrawer = variant === "drawer";
+---
+<nav aria-label="Rules" class="rules-toc" data-rules-toc>
+  {showRoot && root && (
+    <div class="mb-3 border-b border-line pb-2.5">
+      <a
+        href={root.href}
+        aria-current={currentHref === root.href ? "page" : undefined}
+        class:list={[
+          isDrawer
+            ? "flex min-h-11 items-center px-3 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider transition-colors"
+            : "block px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors",
+          currentHref === root.href
+            ? "bg-accent text-accent-ink hover:bg-accent-hover"
+            : "text-ink-muted hover:bg-control-hover hover:text-ink",
+        ]}
+      >
+        {root.title}
+      </a>
+    </div>
+  )}
+
+  <ul role="list" class:list={["flex flex-col", isDrawer ? "gap-1" : "gap-0.5"]}>
+    {sections.map((section, sectionIdx) => {
+      const isSectionActive = currentHref === section.href;
+      const hasActiveChild = section.children.some(
+        (child) => currentHref === child.href
+      );
+      const isSectionExpanded =
+        isSectionActive || hasActiveChild;
+      const hasSubItems =
+        section.headings.length > 0 || section.children.length > 0;
+      const sublistId = `${idPrefix}-sec-${sectionIdx}`;
+
+      return (
+        <li class="flex flex-col">
+          <div
+            class:list={[
+              "flex items-center justify-between transition-colors",
+              isSectionActive
+                ? "bg-accent font-semibold text-accent-ink hover:bg-accent-hover"
+                : hasActiveChild
+                  ? "font-semibold text-ink hover:bg-control-hover"
+                  : "text-ink-muted hover:bg-control-hover hover:text-ink",
+            ]}
+          >
+            <a
+              href={section.href}
+              aria-current={isSectionActive ? "page" : undefined}
+              class:list={[
+                isDrawer
+                  ? "flex min-h-11 flex-1 items-center px-3 py-2.5 text-base text-inherit focus-visible:-outline-offset-2"
+                  : "flex-1 px-2 py-1.5 text-sm text-inherit focus-visible:-outline-offset-2",
+                isSectionActive && "focus-visible:outline-accent-ink",
+              ]}
+            >
+              {section.title}
+            </a>
+
+            {hasSubItems && (
+              <button
+                type="button"
+                class:list={[
+                  "toc-toggle inline-flex shrink-0 items-center justify-center text-current focus-visible:-outline-offset-2",
+                  isDrawer ? "h-11 w-11" : "h-8 w-8",
+                  isSectionActive && "focus-visible:outline-accent-ink",
+                ]}
+                aria-expanded={String(isSectionExpanded)}
+                aria-controls={sublistId}
+                aria-label={`${isSectionExpanded ? "Collapse" : "Expand"} ${section.title} subsections`}
+              >
+                <svg
+                  aria-hidden="true"
+                  class:list={[
+                    "toc-chevron transition-transform",
+                    isDrawer ? "h-4 w-4" : "h-3.5 w-3.5",
+                    isSectionExpanded && "rotate-90",
+                  ]}
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path d="M6 4l4 4-4 4" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {hasSubItems && (
+            <div id={sublistId} hidden={!isSectionExpanded}>
+              {section.headings.length > 0 && (
+                <ul
+                  role="list"
+                  class="my-0.5 ml-2.5 flex flex-col gap-0.5 border-l border-line pl-2.5"
+                >
+                  {section.headings.map((heading) => (
+                    <li>
+                      <a
+                        href={`${section.href}#${heading.slug}`}
+                        data-toc-heading={isSectionActive ? heading.slug : undefined}
+                        class:list={[
+                          isDrawer
+                            ? "flex min-h-11 items-center py-2 pr-3 text-sm leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+                            : "block py-1 pr-2 text-xs leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink",
+                          isDrawer
+                            ? heading.depth === 3
+                              ? "pl-5"
+                              : "pl-2.5"
+                            : heading.depth === 3
+                              ? "pl-3"
+                              : "pl-1.5",
+                        ]}
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {section.children.length > 0 && (
+                <ul
+                  role="list"
+                  class="my-0.5 ml-2.5 flex flex-col gap-0.5 border-l border-line pl-2.5"
+                >
+                  {section.children.map((child, childIdx) => {
+                    const isChildActive = currentHref === child.href;
+                    const childHasHeadings = child.headings.length > 0;
+                    const childSubId = `${sublistId}-ch-${childIdx}`;
+
+                    return (
+                      <li class="flex flex-col">
+                        <div
+                          class:list={[
+                            "flex items-center justify-between transition-colors",
+                            isChildActive
+                              ? "bg-accent font-semibold text-accent-ink hover:bg-accent-hover"
+                              : "text-ink-muted hover:bg-control-hover hover:text-ink",
+                          ]}
+                        >
+                          <a
+                            href={child.href}
+                            aria-current={isChildActive ? "page" : undefined}
+                            class:list={[
+                              isDrawer
+                                ? "flex min-h-11 flex-1 items-center px-3 py-2.5 text-base text-inherit focus-visible:-outline-offset-2"
+                                : "flex-1 px-1.5 py-1.5 text-sm text-inherit focus-visible:-outline-offset-2",
+                              isChildActive && "focus-visible:outline-accent-ink",
+                            ]}
+                          >
+                            {child.title}
+                          </a>
+
+                          {childHasHeadings && (
+                            <button
+                              type="button"
+                              class:list={[
+                                "toc-toggle inline-flex shrink-0 items-center justify-center text-current focus-visible:-outline-offset-2",
+                                isDrawer ? "h-11 w-11" : "h-8 w-8",
+                                isChildActive && "focus-visible:outline-accent-ink",
+                              ]}
+                              aria-expanded={String(isChildActive)}
+                              aria-controls={childSubId}
+                              aria-label={`${isChildActive ? "Collapse" : "Expand"} ${child.title} subsections`}
+                            >
+                              <svg
+                                aria-hidden="true"
+                                class:list={[
+                                  "toc-chevron transition-transform",
+                                  isDrawer ? "h-4 w-4" : "h-3.5 w-3.5",
+                                  isChildActive && "rotate-90",
+                                ]}
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                              >
+                                <path d="M6 4l4 4-4 4" />
+                              </svg>
+                            </button>
+                          )}
+                        </div>
+
+                        {childHasHeadings && (
+                          <div id={childSubId} hidden={!isChildActive}>
+                            <ul
+                              role="list"
+                              class="my-0.5 ml-2 flex flex-col gap-0.5 border-l border-line pl-2"
+                            >
+                              {child.headings.map((heading) => (
+                                <li>
+                                  <a
+                                    href={`${child.href}#${heading.slug}`}
+                                    data-toc-heading={isChildActive ? heading.slug : undefined}
+                                    class:list={[
+                                      isDrawer
+                                        ? "flex min-h-11 items-center py-2 pr-3 text-sm leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+                                        : "block py-1 pr-2 text-xs leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink",
+                                      isDrawer
+                                        ? heading.depth === 3
+                                          ? "pl-5"
+                                          : "pl-2.5"
+                                        : heading.depth === 3
+                                          ? "pl-3"
+                                          : "pl-1.5",
+                                    ]}
+                                  >
+                                    {heading.text}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+</nav>
+
+<style>
+  [data-rules-toc] a[aria-current="location"] {
+    color: var(--ds-ink);
+    font-weight: 600;
+    background-color: var(--ds-control-hover);
+    border-left: 2px solid var(--ds-line-strong);
+  }
+</style>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const toggle = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+      "[data-rules-toc] .toc-toggle"
+    );
+    if (!toggle) return;
+
+    const targetId = toggle.getAttribute("aria-controls");
+    const target = targetId ? document.getElementById(targetId) : null;
+    if (!target) return;
+
+    const nextExpanded = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(nextExpanded));
+    target.hidden = !nextExpanded;
+
+    const chevron = toggle.querySelector<SVGElement>(".toc-chevron");
+    if (chevron) {
+      chevron.classList.toggle("rotate-90", nextExpanded);
+    }
+  });
+
+  // Scroll-spy for active page headings
+  const headingLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(
+      '[data-rules-toc] a[data-toc-heading]'
+    )
+  );
+
+  if (headingLinks.length > 0) {
+    const slugs = [...new Set(headingLinks.map((a) => a.dataset.tocHeading!))];
+    const targets = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => el !== null);
+
+    let activeSlug = "";
+    let ticking = false;
+
+    function updateActiveHeading() {
+      ticking = false;
+      if (targets.length === 0) return;
+
+      const offset = 110;
+      let current = targets[0].id;
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= offset) {
+          current = el.id;
+        } else {
+          break;
+        }
+      }
+
+      if (current === activeSlug) return;
+      activeSlug = current;
+
+      for (const link of headingLinks) {
+        if (link.dataset.tocHeading === activeSlug) {
+          link.setAttribute("aria-current", "location");
+          const sidebar = link.closest<HTMLElement>("[data-desktop-sidebar]");
+          if (sidebar) {
+            const linkRect = link.getBoundingClientRect();
+            const sideRect = sidebar.getBoundingClientRect();
+            if (linkRect.top < sideRect.top + 24 || linkRect.bottom > sideRect.bottom - 24) {
+              link.scrollIntoView({ block: "nearest" });
+            }
+          }
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      }
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateActiveHeading);
+        }
+      },
+      { passive: true }
+    );
+
+    updateActiveHeading();
+  }
+</script>

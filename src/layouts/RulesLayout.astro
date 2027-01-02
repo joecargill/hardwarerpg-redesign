@@ -1,0 +1,162 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import RulesToc from "../components/RulesToc.astro";
+import type { RulesNavItem } from "../lib/rules-nav";
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  currentHref: string;
+  root: RulesNavItem | null;
+  sections: RulesNavItem[];
+  prevPage: RulesNavItem | null;
+  nextPage: RulesNavItem | null;
+  breadcrumbs: BreadcrumbItem[];
+  childCards?: RulesNavItem[];
+}
+
+const {
+  title,
+  description,
+  currentHref,
+  root,
+  sections,
+  prevPage,
+  nextPage,
+  breadcrumbs,
+  childCards = [],
+} = Astro.props;
+---
+<BaseLayout title={`${title} | Hardware`} description={description}>
+  <slot name="head" slot="head" />
+  <slot name="search" slot="search" />
+
+  <RulesToc
+    slot="mobile-toc"
+    root={root}
+    sections={sections}
+    currentHref={currentHref}
+    idPrefix="mobile-toc"
+    showRoot={false}
+    variant="drawer"
+  />
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="min-[960px]:grid min-[960px]:grid-cols-[280px_minmax(0,1fr)] min-[960px]:gap-10">
+      <aside
+        aria-label="Ruleset contents"
+        data-desktop-sidebar
+        data-pagefind-ignore
+        class="hidden border-r border-line py-8 pr-5 min-[960px]:sticky min-[960px]:top-14 min-[960px]:block min-[960px]:max-h-[calc(100dvh-3.5rem)] min-[960px]:overflow-y-auto"
+      >
+        <RulesToc
+          root={root}
+          sections={sections}
+          currentHref={currentHref}
+          idPrefix="desktop-toc"
+        />
+      </aside>
+
+      <div class="min-w-0 py-8 sm:py-10">
+        {breadcrumbs.length > 0 && (
+          <nav
+            aria-label="Breadcrumb"
+            data-pagefind-ignore
+            class="mb-4 flex flex-wrap items-center gap-1.5 font-mono text-xs text-ink-muted min-[960px]:hidden"
+          >
+            {breadcrumbs.map((crumb, idx) => (
+              <>
+                {idx > 0 && <span aria-hidden="true">/</span>}
+                {crumb.href ? (
+                  <a
+                    href={crumb.href}
+                    class="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-line-strong"
+                  >
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span aria-current="page" class="font-semibold text-ink">
+                    {crumb.label}
+                  </span>
+                )}
+              </>
+            ))}
+          </nav>
+        )}
+
+        <article class="rules-prose" data-pagefind-body>
+          <header class="mb-8 border-b border-line pb-4">
+            <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              {title}
+            </h1>
+          </header>
+
+          <slot />
+
+          {childCards.length > 0 && (
+            <section aria-label="Section pages" class="mt-6" data-pagefind-ignore>
+              <ul role="list" class="grid grid-cols-1 gap-3 pl-0 sm:grid-cols-2" style="list-style: none; padding-left: 0;">
+                {childCards.map((item) => (
+                  <li style="margin-top: 0;">
+                    <a href={item.href} class="srd-card no-underline">
+                      <span class="font-semibold text-ink">{item.title}</span>
+                      {item.children.length > 0 && (
+                        <span class="font-mono text-xs text-ink-muted">
+                          {item.children.length} subsections
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </article>
+
+        <nav
+          aria-label="Page pagination"
+          data-pagefind-ignore
+          class="mt-12 border-t border-line pt-6"
+        >
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {prevPage ? (
+              <a
+                href={prevPage.href}
+                class="srd-card"
+              >
+                <span class="kicker">Previous</span>
+                <span class="font-semibold text-ink">{prevPage.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+
+            {nextPage && (
+              <a
+                href={nextPage.href}
+                class="srd-card sm:items-end sm:text-right"
+              >
+                <span class="kicker">Next</span>
+                <span class="font-semibold text-ink">{nextPage.title}</span>
+              </a>
+            )}
+          </div>
+
+          <div class="mt-6 flex justify-end">
+            <a
+              href="#top"
+              class="font-mono text-xs uppercase tracking-wider text-ink-muted underline decoration-line underline-offset-4 hover:text-ink hover:decoration-line-strong"
+            >
+              Back to top ↑
+            </a>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

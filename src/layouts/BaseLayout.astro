@@ -51,7 +51,7 @@ const currentPath = Astro.url.pathname;
     />
     <slot name="head" />
   </head>
-  <body>
+  <body id="top">
     <div id="page-shell" class="flex min-h-dvh flex-col">
       <a href="#main-content" class="skip-link">Skip to main content</a>
       <SiteHeader currentPath={currentPath}>
