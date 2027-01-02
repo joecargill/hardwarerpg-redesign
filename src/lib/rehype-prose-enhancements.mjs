@@ -222,6 +222,16 @@ export default function rehypeProseEnhancements() {
             continue;
           }
 
+          if (child.tagName === "a" && typeof child.properties?.href === "string") {
+            const href = child.properties.href;
+            if ((href.startsWith("/playtest/") || href.startsWith("#")) && href.includes("--")) {
+              const [p, h] = href.split("#");
+              if (h) {
+                child.properties.href = `${p}#${h.replace(/--+/g, "-")}`;
+              }
+            }
+          }
+
           if (child.tagName === "table") {
             const label = lastHeading ? `${lastHeading} table` : "Rules table";
             next.push(enhanceTable(child, label));

@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import RulesLayout from "../../layouts/RulesLayout.astro";
 import {
+  isIndexEntry,
   loadRulesNavWithHeadings,
   normalizePlaytestId,
   toPlaytestHref,
@@ -34,7 +35,7 @@ const nextPage =
     ? flatPages[currentIdx + 1]
     : null;
 
-const isIndexPage = entry.id === "index" || entry.id.endsWith("/index");
+const isIndexPage = isIndexEntry(entry);
 let childCards = [];
 if (cleanId === "") {
   childCards = sections;
