@@ -41,7 +41,8 @@ The site defaults to OS preference via `<meta name="color-scheme" content="light
 | :--- | :--- | :--- | :--- |
 | `--ds-canvas` / `--ds-surface` | `oklch(1 0 0)` | `oklch(0.21 0 0)` | Page and primary container backgrounds |
 | `--ds-surface-raised` / `-well` | `oklch(0.985 0 0)` / `0.965` | `oklch(0.24 0 0)` | Elevated dropdowns, code blocks, quote blocks |
-| `--ds-table-stripe` | `oklch(0.95 0 0)` | `oklch(0.26 0 0)` | Alternating (even) table body row background |
+| `--ds-table-head` | `oklch(0.90 0 0)` | `oklch(0.31 0 0)` | Table header row background |
+| `--ds-table-stripe` | `oklch(0.965 0 0)` | `oklch(0.245 0 0)` | Alternating (even) table body row background |
 | `--ds-control-hover` | `oklch(0.94 0 0)` | `oklch(0.28 0 0)` | Hover feedback on nav links, buttons, search results |
 | `--ds-accent` / `--ds-accent-ink` | `oklch(0.10 0 0)` / `1` | `oklch(0.88 0 0)` / `0.21` | Primary CTA buttons, active focus/scroll markers |
 | `--ds-ink` / `-muted` / `-subtle` | `0.10` / `0.42` / `0.52` | `0.90` / `0.74` / `0.66` | Primary text, secondary labels, subtle hints |
