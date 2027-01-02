@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import BrandLogo from "../components/BrandLogo.astro";
+import BrandLogoLockup from "../components/BrandLogoLockup.astro";
 import {
   LICENSE_URL,
   PLAYTEST_VERSION,
@@ -42,11 +42,18 @@ const jsonLd = {
   description={description}
   jsonLd={jsonLd}
 >
+  <link
+    slot="head"
+    rel="preload"
+    href="/fonts/ibm-plex-mono-700.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
   <section class="mx-auto flex max-w-4xl flex-col items-start px-4 py-16 sm:px-6 sm:py-24">
-    <p class="kicker mb-5">Cyberpunk Roleplaying</p>
     <h1 class="mb-6 text-ink">
-      <BrandLogo class="h-12 w-auto sm:h-16 md:h-20" />
-      <span class="sr-only">Hardware</span>
+      <BrandLogoLockup class="h-auto w-[254px] max-w-full sm:w-[338px] md:w-[424px]" />
+      <span class="sr-only">Hardware — Cyberpunk Roleplaying</span>
     </h1>
     <p class="mb-4 max-w-2xl text-lg leading-relaxed text-ink-muted sm:text-xl">
       Hardware is a cyberpunk roleplaying game of survival in a dark future of
