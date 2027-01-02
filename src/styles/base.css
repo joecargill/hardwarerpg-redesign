@@ -134,13 +134,6 @@
     cursor: pointer;
   }
 
-  @media (min-width: 640px) {
-    .btn-icon {
-      height: 2rem;
-      width: 2rem;
-    }
-  }
-
   @media (forced-colors: active) {
     .btn-icon {
       border: 1px solid ButtonBorder;

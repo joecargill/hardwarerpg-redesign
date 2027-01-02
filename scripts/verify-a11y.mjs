@@ -592,6 +592,8 @@ try {
         !initialState.toggleRect ||
         !initialState.searchRect ||
         initialState.toggleRect.x < initialState.searchRect.x + initialState.searchRect.width - 1 ||
+        Math.abs(initialState.toggleRect.height - initialState.searchRect.height) > 1 ||
+        Math.abs(initialState.toggleRect.width - initialState.toggleRect.height) > 1 ||
         initialState.meta !== "light dark" ||
         initialState.stored !== null
       ) {
@@ -685,7 +687,9 @@ try {
         !initialDrawer.rect ||
         initialDrawer.rect.width < 44 ||
         initialDrawer.rect.height < 44 ||
+        Math.abs(initialDrawer.rect.width - initialDrawer.rect.height) > 1 ||
         initialDrawer.rect.y <= initialDrawer.resourcesY ||
+        initialDrawer.rect.y >= 400 ||
         centerDiff > 2
       ) {
         failures.push(
