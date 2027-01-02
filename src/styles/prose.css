@@ -246,6 +246,11 @@
     border-bottom: 0;
   }
 
+  .rules-prose th:not(:last-child),
+  .rules-prose td:not(:last-child) {
+    border-right: 1px solid var(--ds-line);
+  }
+
   .rules-prose td[data-numeric="true"],
   .rules-prose th[data-numeric="true"] {
     font-family: var(--font-mono);
@@ -269,7 +274,6 @@
   .rules-prose table[data-table-kind="price"][data-cols="3"] th:last-child,
   .rules-prose table[data-table-kind="price"][data-cols="3"] td:last-child {
     width: 6.5rem;
-    text-align: right;
   }
 
   .rules-prose table[data-table-kind="key-value"][data-cols="2"] td:first-child {
