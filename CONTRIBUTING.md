@@ -109,4 +109,4 @@ git config --local core.hooksPath .githooks
 
 - Website PR titles **MUST** follow the same Conventional Commits v1.0.0 header format (`<type>[optional scope][!]: <description>`).
 - Branch off `main`, fill out [.github/pull_request_template.md](.github/pull_request_template.md), and link resolved issues with `Closes #N`.
-- Verify `npm run build` succeeds before requesting review or merging.
+- Verify `npm run build && npm run verify` succeeds with zero build, link, or WCAG 2.2 AA accessibility errors before requesting review or merging.
