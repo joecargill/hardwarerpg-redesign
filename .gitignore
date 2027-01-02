@@ -3,6 +3,7 @@ dist/
 .astro/
 .DS_Store
 *.log
-**/.obsidian
+**/.obsidian/
+**/.trash/
 rules/playtest/wip/
 **/wip/
