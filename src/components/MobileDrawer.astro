@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BrandLogo from "./BrandLogo.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { buildRulesNavTree } from "../lib/rules-nav";
 import { RESOURCE_LINKS } from "../lib/site-nav";
 
@@ -157,18 +158,36 @@ const isRulesRoute = currentPath.startsWith("/playtest");
             <ul role="list" class="flex flex-col gap-1">
               {RESOURCE_LINKS.map((item) => (
                 <li>
-                  <a
-                    href={item.href}
-                    class="flex min-h-11 items-center gap-1.5 px-3 py-2.5 text-base text-ink-muted hover:bg-control-hover hover:text-ink"
-                  >
-                    <span>{item.label}</span>
-                    {item.note && <span class="text-sm text-ink-subtle">{item.note}</span>}
-                  </a>
+                  {item.disabled ? (
+                    <a
+                      role="link"
+                      aria-disabled="true"
+                      data-href={item.href}
+                      class="flex min-h-11 cursor-not-allowed items-center justify-between gap-2 px-3 py-2.5 text-base text-ink-muted"
+                    >
+                      <span>{item.label}</span>
+                      {item.badge && <span class="status-label">{item.badge}</span>}
+                    </a>
+                  ) : (
+                    <a
+                      href={item.href}
+                      class="flex min-h-11 items-center justify-between gap-2 px-3 py-2.5 text-base text-ink-muted hover:bg-control-hover hover:text-ink"
+                    >
+                      <span>{item.label}</span>
+                      {item.badge && <span class="status-label">{item.badge}</span>}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
           </nav>
         </div>
+      </div>
+    </div>
+
+    <div class="shrink-0 border-t border-line px-4 py-4">
+      <div class="flex justify-center">
+        <ThemeToggle size="drawer" />
       </div>
     </div>
   </div>

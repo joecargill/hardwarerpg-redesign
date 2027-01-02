@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BrandLogo from "./BrandLogo.astro";
 import SiteSearch from "./SiteSearch.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { buildRulesNavTree } from "../lib/rules-nav";
 import { RESOURCE_LINKS } from "../lib/site-nav";
 
@@ -102,13 +103,25 @@ const isRulesRoute = currentPath.startsWith("/playtest");
               <ul role="list" class="flex flex-col">
                 {RESOURCE_LINKS.map((item) => (
                   <li>
-                    <a
-                      href={item.href}
-                      class="block px-3 py-1.5 text-sm text-ink-muted hover:bg-control-hover hover:text-ink"
-                    >
-                      <span>{item.label}</span>
-                      {item.note && <span class="text-ink-subtle"> {item.note}</span>}
-                    </a>
+                    {item.disabled ? (
+                      <a
+                        role="link"
+                        aria-disabled="true"
+                        data-href={item.href}
+                        class="flex cursor-not-allowed items-center justify-between gap-2 px-3 py-1.5 text-sm text-ink-muted"
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && <span class="status-label">{item.badge}</span>}
+                      </a>
+                    ) : (
+                      <a
+                        href={item.href}
+                        class="flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-ink-muted hover:bg-control-hover hover:text-ink"
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && <span class="status-label">{item.badge}</span>}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -118,8 +131,11 @@ const isRulesRoute = currentPath.startsWith("/playtest");
       </nav>
     </div>
 
-    <div class="col-span-2 row-start-2 w-full sm:col-span-1 sm:row-start-auto sm:ml-auto sm:w-auto">
+    <div class="col-span-2 row-start-2 w-full sm:col-span-1 sm:row-start-auto sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-2">
       <SiteSearch />
+      <div class="hidden shrink-0 min-[960px]:block">
+        <ThemeToggle size="header" />
+      </div>
     </div>
 
     <button

@@ -23,11 +23,12 @@ rules/
 src/
   content.config.ts     # Astro Content Layer loader for rules/playtest/
   layouts/              # BaseLayout, RulesLayout
-  components/           # SiteHeader, MobileDrawer, RulesToc, SiteSearch, SiteFooter, BrandLogo
+  components/           # SiteHeader, MobileDrawer, RulesToc, SiteSearch, SiteFooter, ThemeToggle, BrandLogo
   lib/                  # rules-nav, remark-playtest-links, rehype-prose-enhancements
   styles/               # fonts, tokens, base, prose, global
   pages/                # index.astro + playtest/[...slug].astro
 public/
+  _redirects            # Cloudflare Pages redirects (/rules -> /playtest/ 302)
   favicons/             # Favicons, Apple touch icon, and web app manifest
   fonts/                # Self-hosted WOFF2 fonts
   img/                  # Brand SVG logo
@@ -48,8 +49,8 @@ docs/                   # Engineering documentation (never published)
 ## 4. Navigation & Two-Column Layout
 
 - **Landing Page (`/`):** Minimal hero with Hardware wordmark, concise intro copy, and primary CTA to `/playtest/`.
-- **Header:** Brand logo (`/`), **Rules** link (`/playtest/` on click, section dropdown on hover), **Resources** dropdown (**Terminal VTT** at `https://terminal.hardwarerpg.com` and future player resources), search input (`⌘K` / `Ctrl K`), and `< 960px` menu trigger.
+- **Header:** Brand logo (`/`), **Rules** link (`/playtest/` on click, section dropdown on hover), **Resources** dropdown (**Character Sheet** on Itch.io and an unclickable **Terminal VTT** placeholder with a `Coming soon` badge), search input (`⌘K` / `Ctrl K`), desktop icon-only theme toggle (`>= 960px`), and `< 960px` menu trigger.
 - **Two-Column Rules Layout (`RulesLayout.astro`):**
   - `>= 960px`: Sticky, independently scrollable left sidebar (`280px`) hosting `RulesToc` | generous centered prose column (no right-hand TOC rail).
-  - `< 960px`: Single column; the sticky header menu button opens `MobileDrawer` displaying the Hardware logo, expandable **Rules** first (hosting `RulesToc` with active page auto-expanded and one-tap subsection jumps), and expandable **Resources** (hosting **Terminal VTT**) after **Rules**, with breadcrumbs above `<h1>`.
-- **Footer:** License section (CC-BY-SA 4.0 rules attribution and GitHub source link) and an icon-only light/dark theme toggle (defaulting to OS preference).
+  - `< 960px`: Single column; the sticky header menu button opens `MobileDrawer` displaying the Hardware logo, expandable **Rules** first (hosting `RulesToc` with active page auto-expanded and one-tap subsection jumps), expandable **Resources** (**Character Sheet** and unclickable **Terminal VTT** `Coming soon`) after **Rules**, and a centered icon-only theme toggle separated at the bottom, with breadcrumbs above `<h1>`.
+- **Footer:** License section (CC-BY-SA 4.0 rules attribution and GitHub source link).

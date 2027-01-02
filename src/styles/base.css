@@ -147,6 +147,21 @@
     }
   }
 
+  .btn-icon-lg {
+    min-height: 2.75rem;
+    height: 2.75rem;
+    width: 2.75rem;
+    padding: 0;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    .btn-icon-lg {
+      border: 1px solid ButtonBorder;
+    }
+  }
+
   .theme-icon-sun {
     display: inline-flex;
   }
@@ -249,6 +264,24 @@
     border: 1px solid var(--ds-line);
     border-left: 4px solid var(--ds-line-strong);
     color: var(--ds-ink);
+  }
+
+  .status-label {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    white-space: nowrap;
+    border-radius: var(--radius-inner);
+    border: 1px solid var(--ds-line-strong);
+    background-color: var(--ds-accent);
+    padding: 0.125rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ds-accent-ink);
   }
 
   .panel-module {
