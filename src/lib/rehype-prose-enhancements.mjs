@@ -122,6 +122,16 @@ function enhanceTable(tableNode, tableLabel) {
     bodyRows[0]?.children?.filter((c) => c.type === "element").at(-1)
   ).trim();
 
+  const allLastColCompact =
+    colCount >= 2 &&
+    bodyRows.every((row) => {
+      const last = (row.children ?? [])
+        .filter((c) => c.type === "element" && (c.tagName === "td" || c.tagName === "th"))
+        .at(-1);
+      const t = getText(last).trim();
+      return t === "" || isNumericOrDice(t) || t.length <= 12;
+    });
+
   let tableKind = "data";
   if (
     /^d\d+$/i.test(firstHeaderText) ||
@@ -131,8 +141,8 @@ function enhanceTable(tableNode, tableLabel) {
   ) {
     tableKind = "roll";
   } else if (
-    /(cost|price|creds)/i.test(lastHeaderText) ||
-    (colCount >= 2 && isNumericOrDice(lastBodyCellText))
+    allLastColCompact &&
+    (/(cost|price|creds)/i.test(lastHeaderText) || isNumericOrDice(lastBodyCellText))
   ) {
     tableKind = "price";
   } else if (colCount === 2) {
@@ -154,7 +164,8 @@ function enhanceTable(tableNode, tableLabel) {
       const headerTxt = getText(headerCells[idx]).trim();
       if (
         isNumericOrDice(txt) ||
-        /^(d\d+|cost|price|damage|armor|buffer|slots|uses)$/i.test(headerTxt)
+        (txt.length <= 12 &&
+          /^(d\d+|cost|price|damage|armor|buffer|slots|uses)$/i.test(headerTxt))
       ) {
         cell.properties = { ...(cell.properties ?? {}), "data-numeric": "true" };
       }

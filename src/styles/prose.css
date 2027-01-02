@@ -255,27 +255,111 @@
   }
 
   /* Align consecutive roll / price / key-value tables */
-  .rules-prose table[data-table-kind="roll"] td:first-child,
-  .rules-prose table[data-table-kind="roll"] th:first-child {
+  .rules-prose table[data-table-kind="price"][data-cols="2"] {
+    table-layout: fixed;
+  }
+
+  .rules-prose table[data-table-kind="price"][data-cols="2"] th:first-child,
+  .rules-prose table[data-table-kind="price"][data-cols="2"] td:first-child {
+    width: auto;
+  }
+
+  .rules-prose table[data-table-kind="price"][data-cols="2"] th:last-child,
+  .rules-prose table[data-table-kind="price"][data-cols="2"] td:last-child,
+  .rules-prose table[data-table-kind="price"][data-cols="3"] th:last-child,
+  .rules-prose table[data-table-kind="price"][data-cols="3"] td:last-child {
+    width: 6.5rem;
+    text-align: right;
+  }
+
+  .rules-prose table[data-table-kind="key-value"][data-cols="2"] td:first-child {
+    font-weight: 600;
+  }
+
+  .rules-prose table[data-table-kind="roll"][data-cols="2"] {
+    table-layout: fixed;
+  }
+
+  .rules-prose table[data-table-kind="roll"][data-cols="2"] th:first-child,
+  .rules-prose table[data-table-kind="roll"][data-cols="2"] td:first-child,
+  .rules-prose table[data-table-kind="roll"][data-cols="3"] th:first-child,
+  .rules-prose table[data-table-kind="roll"][data-cols="3"] td:first-child {
     width: 4.5rem;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 
-  .rules-prose table[data-table-kind="key-value"] td:first-child {
-    width: 11rem;
-    font-weight: 600;
+  .rules-prose table[data-table-kind="roll"][data-cols="2"] th:last-child,
+  .rules-prose table[data-table-kind="roll"][data-cols="2"] td:last-child {
+    width: auto;
   }
 
-  .rules-prose table[data-table-kind="price"][data-cols="2"] td:last-child,
-  .rules-prose table[data-table-kind="price"][data-cols="2"] th:last-child {
-    width: 6.5rem;
-    text-align: right;
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] {
+    table-layout: fixed;
   }
 
-  .rules-prose table[data-table-kind="price"][data-cols="3"] td:last-child,
-  .rules-prose table[data-table-kind="price"][data-cols="3"] th:last-child {
-    width: 6.5rem;
-    text-align: right;
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] th:nth-child(1),
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] td:nth-child(1),
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] th:nth-child(3),
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] td:nth-child(3) {
+    width: 3.25rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] th:nth-child(2),
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] td:nth-child(2),
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] th:nth-child(4),
+  .rules-prose table[data-table-kind="roll"][data-cols="4"] td:nth-child(4) {
+    width: auto;
+  }
+
+  .rules-prose table[data-table-kind="roll"][data-cols="5"] {
+    table-layout: fixed;
+  }
+
+  @media (min-width: 640px) {
+    .rules-prose table[data-table-kind="price"][data-cols="3"],
+    .rules-prose table[data-table-kind="key-value"][data-cols="2"],
+    .rules-prose table[data-table-kind="roll"][data-cols="3"] {
+      table-layout: fixed;
+    }
+
+    .rules-prose table[data-table-kind="price"][data-cols="3"] th:first-child,
+    .rules-prose table[data-table-kind="price"][data-cols="3"] td:first-child {
+      width: 13rem;
+    }
+
+    .rules-prose table[data-table-kind="price"][data-cols="3"] th:nth-child(2),
+    .rules-prose table[data-table-kind="price"][data-cols="3"] td:nth-child(2) {
+      width: auto;
+    }
+
+    .rules-prose table[data-table-kind="key-value"][data-cols="2"] th:first-child,
+    .rules-prose table[data-table-kind="key-value"][data-cols="2"] td:first-child {
+      width: 11rem;
+    }
+
+    .rules-prose table[data-table-kind="key-value"][data-cols="2"] th:last-child,
+    .rules-prose table[data-table-kind="key-value"][data-cols="2"] td:last-child {
+      width: auto;
+    }
+
+    .rules-prose table[data-table-kind="roll"][data-cols="3"] th:nth-child(2),
+    .rules-prose table[data-table-kind="roll"][data-cols="3"] td:nth-child(2) {
+      width: 9rem;
+    }
+
+    .rules-prose table[data-table-kind="roll"][data-cols="3"] th:nth-child(3),
+    .rules-prose table[data-table-kind="roll"][data-cols="3"] td:nth-child(3) {
+      width: auto;
+    }
+
+    .rules-prose table[data-table-kind="roll"][data-cols="4"] th:nth-child(1),
+    .rules-prose table[data-table-kind="roll"][data-cols="4"] td:nth-child(1),
+    .rules-prose table[data-table-kind="roll"][data-cols="4"] th:nth-child(3),
+    .rules-prose table[data-table-kind="roll"][data-cols="4"] td:nth-child(3) {
+      width: 4.5rem;
+    }
   }
 }
