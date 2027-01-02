@@ -499,6 +499,30 @@ try {
     }
 
     await runAxeOnPage(page, "desktop-resources-dropdown-open [light, 1280px]", failures);
+
+    await page.goto(`${baseUrl}/playtest/core-rules/`, { waitUntil: "networkidle" });
+    await page.hover("[data-rules-dropdown]");
+    await page.waitForSelector("#header-rules-menu:not([hidden])");
+
+    const activeDropdownCheck = await page.evaluate(() => {
+      const active = document.querySelector('#header-rules-menu a[aria-current="page"]');
+      return {
+        text: active?.textContent?.trim() ?? null,
+        hasAccentBg: active?.classList.contains("bg-accent") ?? false,
+        hasAccentInk: active?.classList.contains("text-accent-ink") ?? false,
+      };
+    });
+    if (
+      activeDropdownCheck.text !== "Core Rules" ||
+      !activeDropdownCheck.hasAccentBg ||
+      !activeDropdownCheck.hasAccentInk
+    ) {
+      failures.push(
+        `[header 1280px] #header-rules-menu active item highlight mismatch: ${JSON.stringify(activeDropdownCheck)}`
+      );
+    }
+
+    await runAxeOnPage(page, "desktop-rules-dropdown-active [light, 1280px]", failures);
     await context.close();
   }
 

@@ -15,6 +15,7 @@ const entries = await getCollection("playtest");
 const { sections } = buildRulesNavTree(entries);
 
 const isRulesRoute = currentPath.startsWith("/playtest");
+const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
 ---
 <header
   class="sticky top-0 z-40 border-b border-line-strong bg-surface/95 backdrop-blur-xs"
@@ -58,23 +59,31 @@ const isRulesRoute = currentPath.startsWith("/playtest");
             class="absolute left-0 top-full z-50 w-60 pt-2"
           >
             <div class="border border-line-strong bg-surface-raised p-1.5 shadow-sm">
-              <ul role="list" class="flex flex-col">
-                {sections.map((section) => (
-                  <li>
-                    <a
-                      href={section.href}
-                      aria-current={currentPath === section.href ? "page" : undefined}
-                      class:list={[
-                        "block px-3 py-1.5 text-sm hover:bg-control-hover",
-                        currentPath === section.href
-                          ? "font-semibold text-ink underline underline-offset-4"
-                          : "text-ink-muted hover:text-ink",
-                      ]}
-                    >
-                      {section.title}
-                    </a>
-                  </li>
-                ))}
+              <ul role="list" class="flex flex-col gap-0.5">
+                {sections.map((section) => {
+                  const isSectionActive = normalizedPath === section.href;
+                  const hasActiveChild = section.children.some(
+                    (child) => normalizedPath === child.href
+                  );
+                  return (
+                    <li>
+                      <a
+                        href={section.href}
+                        aria-current={isSectionActive ? "page" : undefined}
+                        class:list={[
+                          "block px-3 py-1.5 text-sm transition-colors",
+                          isSectionActive
+                            ? "bg-accent font-semibold text-accent-ink hover:bg-accent-hover focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
+                            : hasActiveChild
+                              ? "font-semibold text-ink hover:bg-control-hover"
+                              : "text-ink-muted hover:bg-control-hover hover:text-ink",
+                        ]}
+                      >
+                        {section.title}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

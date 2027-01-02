@@ -45,7 +45,7 @@ The site defaults to OS preference via `<meta name="color-scheme" content="light
 | `--ds-table-stripe` | `oklch(0.965 0 0)` | `oklch(0.245 0 0)` | Alternating (even) table body row background |
 | `--ds-control-hover` | `oklch(0.94 0 0)` | `oklch(0.28 0 0)` | Hover feedback on nav links, buttons, search results |
 | `--ds-accent` / `--ds-accent-ink` | `oklch(0.10 0 0)` / `1` | `oklch(0.88 0 0)` / `0.21` | Primary CTA buttons, active focus/scroll markers |
-| `--ds-ink` / `-muted` / `-subtle` | `0.10` / `0.42` / `0.52` | `0.90` / `0.74` / `0.66` | Primary text, secondary labels, subtle hints |
+| `--ds-ink` / `-muted` / `-subtle` | `0.10` / `0.42` / `0.52` | `0.93` / `0.77` / `0.70` | Primary text, secondary labels, subtle hints |
 | `--ds-line-strong` | `oklch(0.12 0 0)` | `oklch(0.82 0 0)` | Outer frames, primary buttons, inputs, active bars |
 | `--ds-line` | `oklch(0.70 0 0)` | `oklch(0.52 0 0)` | Dividers, table borders, sidebar border |
 
