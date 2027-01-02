@@ -28,6 +28,12 @@
   --ds-line-strong-light: oklch(0.12 0 0);
   --ds-line-strong-dark: oklch(0.82 0 0);
 
+  --ds-card-border-light: var(--ds-line-strong-light);
+  --ds-card-border-dark: var(--ds-line-dark);
+
+  --ds-card-border-hover-light: var(--ds-line-strong-light);
+  --ds-card-border-hover-dark: var(--ds-ink-subtle-dark);
+
   --ds-ink-light: oklch(0.10 0 0);
   --ds-ink-dark: oklch(0.90 0 0);
 
@@ -59,6 +65,8 @@
   --ds-control-hover: var(--ds-control-hover-light);
   --ds-line: var(--ds-line-light);
   --ds-line-strong: var(--ds-line-strong-light);
+  --ds-card-border: var(--ds-card-border-light);
+  --ds-card-border-hover: var(--ds-card-border-hover-light);
   --ds-ink: var(--ds-ink-light);
   --ds-ink-muted: var(--ds-ink-muted-light);
   --ds-ink-subtle: var(--ds-ink-subtle-light);
@@ -77,6 +85,8 @@
     --ds-control-hover: var(--ds-control-hover-dark);
     --ds-line: var(--ds-line-dark);
     --ds-line-strong: var(--ds-line-strong-dark);
+    --ds-card-border: var(--ds-card-border-dark);
+    --ds-card-border-hover: var(--ds-card-border-hover-dark);
     --ds-ink: var(--ds-ink-dark);
     --ds-ink-muted: var(--ds-ink-muted-dark);
     --ds-ink-subtle: var(--ds-ink-subtle-dark);
@@ -96,6 +106,8 @@
     --ds-control-hover: light-dark(var(--ds-control-hover-light), var(--ds-control-hover-dark));
     --ds-line: light-dark(var(--ds-line-light), var(--ds-line-dark));
     --ds-line-strong: light-dark(var(--ds-line-strong-light), var(--ds-line-strong-dark));
+    --ds-card-border: light-dark(var(--ds-card-border-light), var(--ds-card-border-dark));
+    --ds-card-border-hover: light-dark(var(--ds-card-border-hover-light), var(--ds-card-border-hover-dark));
     --ds-ink: light-dark(var(--ds-ink-light), var(--ds-ink-dark));
     --ds-ink-muted: light-dark(var(--ds-ink-muted-light), var(--ds-ink-muted-dark));
     --ds-ink-subtle: light-dark(var(--ds-ink-subtle-light), var(--ds-ink-subtle-dark));

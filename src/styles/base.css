@@ -127,7 +127,7 @@
   }
 
   .index-card {
-    --card-border-color: var(--ds-line-strong);
+    --card-border-color: var(--ds-card-border);
     display: flex;
     align-items: center;
     min-height: 3.25rem;
@@ -141,6 +141,7 @@
   }
 
   .index-card:hover {
+    --card-border-color: var(--ds-card-border-hover);
     background-color: var(--ds-control-hover);
   }
 
