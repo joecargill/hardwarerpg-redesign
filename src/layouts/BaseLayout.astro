@@ -22,7 +22,7 @@ const {
 const currentPath = Astro.url.pathname;
 const siteOrigin = Astro.site ?? new URL("https://hardwarerpg.com");
 const pageUrl = new URL(currentPath, siteOrigin).href;
-const ogImageUrl = new URL("/favicons/android-chrome-384x384.png", siteOrigin).href;
+const ogImageUrl = new URL("/favicons/android-chrome-512x512.png", siteOrigin).href;
 const serializedJsonLd = jsonLd
   ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
   : null;
@@ -46,6 +46,7 @@ const serializedJsonLd = jsonLd
     {!noindex && <link rel="canonical" href={pageUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png" />

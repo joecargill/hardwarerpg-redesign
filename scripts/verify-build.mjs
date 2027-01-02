@@ -41,7 +41,16 @@ const requiredArtifacts = [
   "sitemap-index.xml",
   "sitemap-0.xml",
   "favicon.ico",
+  "favicon.svg",
+  "favicons/favicon-16x16.png",
+  "favicons/favicon-32x32.png",
+  "favicons/apple-touch-icon.png",
+  "favicons/android-chrome-192x192.png",
+  "favicons/android-chrome-512x512.png",
+  "favicons/safari-pinned-tab.svg",
+  "favicons/mstile-150x150.png",
   "favicons/site.webmanifest",
+  "favicons/browserconfig.xml",
   "_redirects",
 ];
 
