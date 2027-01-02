@@ -44,7 +44,8 @@ export default function remarkPlaytestLinks() {
         return;
       }
 
-      const [rawPath, hash = ""] = raw.split("#");
+      const [rawPath, rawHash = ""] = raw.split("#");
+      const hash = rawHash.replace(/--+/g, "-");
       const fragment = hash ? `#${hash}` : "";
 
       if (rawPath.startsWith("/playtest")) {

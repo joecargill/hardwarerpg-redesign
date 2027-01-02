@@ -17,6 +17,21 @@ export interface RulesNavItem {
   children: RulesNavItem[];
 }
 
+export function getEntrySourcePath(entry: CollectionEntry<"playtest">): string {
+  const raw = entry.filePath?.replace(/\\/g, "/");
+  if (raw) return raw;
+  return `rules/playtest/${entry.id}.md`;
+}
+
+export function isIndexEntry(entry: CollectionEntry<"playtest">): boolean {
+  const sourcePath = getEntrySourcePath(entry);
+  return (
+    entry.id === "index" ||
+    entry.id.endsWith("/index") ||
+    sourcePath.endsWith("/index.md")
+  );
+}
+
 export function normalizePlaytestId(id: string): string {
   return id.replace(/(?:^|\/)index$/, "");
 }
@@ -73,7 +88,7 @@ export function buildRulesNavTree(
       title: entry.data.title,
       href: toPlaytestHref(entry.id),
       order: entry.data.order ?? 999,
-      isIndex: entry.id === "index" || entry.id.endsWith("/index"),
+      isIndex: isIndexEntry(entry),
       headings: headingsById.get(entry.id) ?? [],
       children: [],
     });

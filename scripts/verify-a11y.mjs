@@ -1,0 +1,550 @@
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { chromium } from "playwright";
+
+const require = createRequire(import.meta.url);
+const axeSourcePath = require.resolve("axe-core");
+const axeSource = fs.readFileSync(axeSourcePath, "utf8");
+
+const DIST_DIR = path.resolve("dist");
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".pagefind": "application/octet-stream",
+};
+
+function startStaticServer() {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const reqUrl = new URL(req.url ?? "/", "http://127.0.0.1");
+      let pathname = decodeURIComponent(reqUrl.pathname);
+
+      let filePath = path.join(DIST_DIR, pathname);
+      if (pathname.endsWith("/")) {
+        filePath = path.join(filePath, "index.html");
+      } else if (!path.extname(filePath) && fs.existsSync(path.join(filePath, "index.html"))) {
+        filePath = path.join(filePath, "index.html");
+      }
+
+      if (!filePath.startsWith(DIST_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        const notFoundPath = path.join(DIST_DIR, "404.html");
+        const body = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath) : "Not found";
+        res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(body);
+        return;
+      }
+
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = MIME_TYPES[ext] ?? "application/octet-stream";
+      res.writeHead(200, { "Content-Type": contentType });
+      fs.createReadStream(filePath).pipe(res);
+    });
+
+    server.on("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const addr = server.address();
+      resolve({ server, baseUrl: `http://127.0.0.1:${addr.port}` });
+    });
+  });
+}
+
+function collectAllRoutes() {
+  const routes = [];
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.name.endsWith(".html")) {
+        const rel = "/" + path.relative(DIST_DIR, full).replace(/\\/g, "/");
+        routes.push(rel === "/404.html" ? "/404.html" : rel.replace(/\/index\.html$/, "/"));
+      }
+    }
+  }
+  walk(DIST_DIR);
+  return routes.sort();
+}
+
+async function runAxeOnPage(page, contextLabel, failures) {
+  await page.addScriptTag({ content: axeSource });
+  const results = await page.evaluate(async (tags) => {
+    return await window.axe.run(document, {
+      runOnly: { type: "tag", values: tags },
+    });
+  }, WCAG_TAGS);
+
+  if (results.violations.length > 0) {
+    for (const v of results.violations) {
+      const targets = v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("; ");
+      failures.push(`[axe] ${contextLabel}: ${v.id} (${v.impact}) - ${v.help} [${targets}]`);
+    }
+  }
+}
+
+async function checkOverflow(page, contextLabel, failures) {
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  if (overflow.scrollWidth > overflow.clientWidth) {
+    failures.push(
+      `[overflow] ${contextLabel}: scrollWidth (${overflow.scrollWidth}) > clientWidth (${overflow.clientWidth})`
+    );
+  }
+}
+
+const MATRIX_ROUTES = [
+  "/",
+  "/playtest/",
+  "/playtest/character-creation/",
+  "/playtest/core-rules/",
+  "/playtest/marketplace/",
+  "/playtest/marketplace/armory/",
+  "/playtest/wounds-and-strain/",
+  "/404.html",
+];
+
+const VIEWPORTS = [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "tablet", width: 900, height: 900 },
+  { name: "phone", width: 375, height: 812 },
+];
+
+const SCHEMES = ["light", "dark"];
+
+const { server, baseUrl } = await startStaticServer();
+let browser;
+const failures = [];
+
+try {
+  browser = await chromium.launch({ headless: true });
+
+  // 1. Matrix audit across representative routes, viewports, and light/dark schemes
+  for (const scheme of SCHEMES) {
+    for (const vp of VIEWPORTS) {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        colorScheme: scheme,
+      });
+      const page = await context.newPage();
+
+      page.on("pageerror", (err) => {
+        failures.push(`[pageerror] (${scheme}/${vp.name}): ${err.message}`);
+      });
+      page.on("console", (msg) => {
+        if (msg.type() === "error") {
+          failures.push(`[console.error] (${scheme}/${vp.name}): ${msg.text()}`);
+        }
+      });
+
+      for (const route of MATRIX_ROUTES) {
+        const label = `${route} [${scheme}, ${vp.width}px]`;
+        await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+        await checkOverflow(page, label, failures);
+        await runAxeOnPage(page, label, failures);
+      }
+
+      await context.close();
+    }
+  }
+
+  // 2. Remaining built HTML routes at desktop 1280px in light & dark
+  const allRoutes = collectAllRoutes();
+  const remainingRoutes = allRoutes.filter((r) => !MATRIX_ROUTES.includes(r));
+
+  for (const scheme of SCHEMES) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      colorScheme: scheme,
+    });
+    const page = await context.newPage();
+
+    page.on("pageerror", (err) => {
+      failures.push(`[pageerror] (${scheme}/remaining): ${err.message}`);
+    });
+    page.on("console", (msg) => {
+      if (msg.type() === "error") {
+        failures.push(`[console.error] (${scheme}/remaining): ${msg.text()}`);
+      }
+    });
+
+    for (const route of remainingRoutes) {
+      const label = `${route} [${scheme}, 1280px]`;
+      await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+      await checkOverflow(page, label, failures);
+      await runAxeOnPage(page, label, failures);
+    }
+
+    await context.close();
+  }
+
+  // 3. Interactive mobile drawer check (375px)
+  {
+    const context = await browser.newContext({
+      viewport: { width: 375, height: 812 },
+      colorScheme: "dark",
+    });
+    const page = await context.newPage();
+    await page.goto(`${baseUrl}/playtest/core-rules/`, { waitUntil: "networkidle" });
+
+    const mobileHeaderChecks = await page.evaluate(() => {
+      const logoLink = document.querySelector('header a[aria-label="Hardware RPG home"]');
+      const menuBtn = document.getElementById("mobile-menu-open");
+      const closeBtn = document.getElementById("mobile-menu-close");
+      const searchInput = document.getElementById("site-search-input");
+      return {
+        menuText: menuBtn?.textContent?.trim() ?? "",
+        menuLabel: menuBtn?.getAttribute("aria-label") ?? "",
+        closeText: closeBtn?.textContent?.trim() ?? "",
+        closeLabel: closeBtn?.getAttribute("aria-label") ?? "",
+        logoRect: logoLink?.getBoundingClientRect().toJSON() ?? null,
+        menuRect: menuBtn?.getBoundingClientRect().toJSON() ?? null,
+        searchRect: searchInput?.getBoundingClientRect().toJSON() ?? null,
+        searchFontSize: searchInput ? parseFloat(getComputedStyle(searchInput).fontSize) : 0,
+      };
+    });
+
+    if (mobileHeaderChecks.menuText !== "" || !mobileHeaderChecks.menuLabel) {
+      failures.push(`[header 375px] #mobile-menu-open must be icon-only with aria-label (text="${mobileHeaderChecks.menuText}")`);
+    }
+    if (mobileHeaderChecks.closeText !== "" || !mobileHeaderChecks.closeLabel) {
+      failures.push(`[header 375px] #mobile-menu-close must be icon-only with aria-label (text="${mobileHeaderChecks.closeText}")`);
+    }
+    if (
+      !mobileHeaderChecks.logoRect ||
+      mobileHeaderChecks.logoRect.height < 44 ||
+      !mobileHeaderChecks.menuRect ||
+      mobileHeaderChecks.menuRect.width < 44 ||
+      mobileHeaderChecks.menuRect.height < 44
+    ) {
+      failures.push(
+        `[header 375px] Header touch targets must be >= 44px (logo=${JSON.stringify(mobileHeaderChecks.logoRect)}, menu=${JSON.stringify(mobileHeaderChecks.menuRect)})`
+      );
+    }
+    if (
+      !mobileHeaderChecks.menuRect ||
+      !mobileHeaderChecks.searchRect ||
+      mobileHeaderChecks.searchRect.y < mobileHeaderChecks.menuRect.y + mobileHeaderChecks.menuRect.height - 1 ||
+      mobileHeaderChecks.searchRect.width < 300 ||
+      mobileHeaderChecks.searchRect.height < 44 ||
+      mobileHeaderChecks.searchFontSize < 16
+    ) {
+      failures.push(
+        `[header 375px] #site-search-input must span full width below logo/menu row with >= 44px height and >= 16px font (got width=${mobileHeaderChecks.searchRect?.width}, height=${mobileHeaderChecks.searchRect?.height}, fontSize=${mobileHeaderChecks.searchFontSize}, y=${mobileHeaderChecks.searchRect?.y})`
+      );
+    }
+
+    await page.click("#mobile-menu-open");
+    await page.waitForSelector("#mobile-nav-drawer:not([hidden])");
+
+    const shellInert = await page.evaluate(() =>
+      Boolean(document.getElementById("page-shell")?.inert)
+    );
+    if (!shellInert) {
+      failures.push("[drawer] #page-shell did not receive inert when mobile drawer opened");
+    }
+
+    const rulesDrawerCheck = await page.evaluate(() => {
+      const trigger = document.getElementById("mobile-rules-trigger");
+      const panel = document.getElementById("mobile-rules-panel");
+      const activePage = document.querySelector('#mobile-nav-drawer a[aria-current="page"]');
+      const activeRow = activePage?.parentElement;
+      return {
+        rulesExpanded: trigger?.getAttribute("aria-expanded") ?? "",
+        panelHidden: Boolean(panel?.hidden),
+        activeText: activePage?.textContent?.trim() ?? "",
+        rowHasAccent: activeRow?.classList.contains("bg-accent") ?? false,
+        rowHasToggle: Boolean(activeRow?.querySelector(".toc-toggle")),
+      };
+    });
+    if (
+      rulesDrawerCheck.rulesExpanded !== "true" ||
+      rulesDrawerCheck.panelHidden ||
+      rulesDrawerCheck.activeText !== "Core Rules" ||
+      !rulesDrawerCheck.rowHasAccent ||
+      !rulesDrawerCheck.rowHasToggle
+    ) {
+      failures.push(`[drawer /playtest/core-rules/] Expected Rules auto-expanded with unified active Core Rules row: ${JSON.stringify(rulesDrawerCheck)}`);
+    }
+
+    const coreRulesDrawerTouchIssues = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll("#mobile-nav-drawer a, #mobile-nav-drawer button"))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          const fontSize = parseFloat(getComputedStyle(el).fontSize);
+          return {
+            text: (el.textContent || el.getAttribute("aria-label") || "").trim(),
+            w: r.width,
+            h: r.height,
+            fontSize,
+          };
+        })
+        .filter((item) => item.w > 0 && item.h > 0 && (item.w < 44 || item.h < 44 || item.fontSize < 14));
+    });
+    if (coreRulesDrawerTouchIssues.length > 0) {
+      failures.push(
+        `[drawer /playtest/core-rules/] Touch targets < 44px or font < 14px: ${JSON.stringify(coreRulesDrawerTouchIssues.slice(0, 5))}`
+      );
+    }
+
+    await runAxeOnPage(page, "mobile-drawer-open [dark, 375px]", failures);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#mobile-nav-drawer[hidden]", { state: "attached" });
+
+    const focusedId = await page.evaluate(() => document.activeElement?.id ?? "");
+    if (focusedId !== "mobile-menu-open") {
+      failures.push(`[drawer] Focus did not restore to #mobile-menu-open (got "${focusedId}")`);
+    }
+
+    // Verify mobile drawer structure on "/" (logo header, no "Navigation"/"Home", Rules first & expandable, Terminal VTT after)
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await page.click("#mobile-menu-open");
+    await page.waitForSelector("#mobile-nav-drawer:not([hidden])");
+
+    const drawerHomeCheck = await page.evaluate(() => {
+      const drawer = document.getElementById("mobile-nav-drawer");
+      const logoLink = drawer?.querySelector('a[aria-label="Hardware RPG home"]');
+      const homeLink = Array.from(drawer?.querySelectorAll("a") ?? []).find(
+        (a) => a.textContent?.trim() === "Home"
+      );
+      const rulesBtn = document.getElementById("mobile-rules-trigger");
+      const rulesPanel = document.getElementById("mobile-rules-panel");
+      const terminalLink = Array.from(drawer?.querySelectorAll("a") ?? []).find(
+        (a) => a.textContent?.trim() === "Terminal VTT"
+      );
+      return {
+        hasLogo: Boolean(logoLink),
+        hasNavigationText: drawer?.textContent?.includes("Navigation") ?? false,
+        hasHomeLink: Boolean(homeLink),
+        rulesText: rulesBtn?.textContent?.trim() ?? "",
+        rulesExpanded: rulesBtn?.getAttribute("aria-expanded") ?? "",
+        panelHidden: Boolean(rulesPanel?.hidden),
+        rulesY: rulesBtn?.getBoundingClientRect().y ?? 0,
+        terminalY: terminalLink?.getBoundingClientRect().y ?? 0,
+      };
+    });
+
+    if (!drawerHomeCheck.hasLogo || drawerHomeCheck.hasNavigationText || drawerHomeCheck.hasHomeLink) {
+      failures.push(`[drawer /] Invalid header/home links: ${JSON.stringify(drawerHomeCheck)}`);
+    }
+    if (
+      drawerHomeCheck.rulesText !== "Rules" ||
+      drawerHomeCheck.rulesExpanded !== "false" ||
+      !drawerHomeCheck.panelHidden ||
+      drawerHomeCheck.rulesY >= drawerHomeCheck.terminalY
+    ) {
+      failures.push(`[drawer /] Invalid Rules/Terminal VTT ordering or state: ${JSON.stringify(drawerHomeCheck)}`);
+    }
+
+    await page.click("#mobile-rules-trigger");
+    const expandedAfterTap = await page.getAttribute("#mobile-rules-trigger", "aria-expanded");
+    if (expandedAfterTap !== "true") {
+      failures.push(`[drawer /] Clicking #mobile-rules-trigger did not expand Rules`);
+    }
+    const homeRulesLinkCount = await page.evaluate(
+      () => document.querySelectorAll("#mobile-rules-panel a[href]").length
+    );
+    if (homeRulesLinkCount < 8) {
+      failures.push(`[drawer /] Expected >= 8 rules links inside #mobile-rules-panel, got ${homeRulesLinkCount}`);
+    }
+    const homeDrawerTouchIssues = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll("#mobile-nav-drawer a, #mobile-nav-drawer button"))
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          const fontSize = parseFloat(getComputedStyle(el).fontSize);
+          return {
+            text: (el.textContent || el.getAttribute("aria-label") || "").trim(),
+            w: r.width,
+            h: r.height,
+            fontSize,
+          };
+        })
+        .filter((item) => item.w > 0 && item.h > 0 && (item.w < 44 || item.h < 44 || item.fontSize < 14));
+    });
+    if (homeDrawerTouchIssues.length > 0) {
+      failures.push(
+        `[drawer /] Touch targets < 44px or font < 14px: ${JSON.stringify(homeDrawerTouchIssues.slice(0, 5))}`
+      );
+    }
+    await runAxeOnPage(page, "mobile-drawer-home-expanded [dark, 375px]", failures);
+    await context.close();
+  }
+
+  // 3b. Desktop Rules hover dropdown & direct link check (1280px)
+  {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      colorScheme: "light",
+    });
+    const page = await context.newPage();
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+
+    const rulesHref = await page.getAttribute("#header-rules-link", "href");
+    if (rulesHref !== "/playtest/") {
+      failures.push(`[header 1280px] #header-rules-link href="${rulesHref}" expected "/playtest/"`);
+    }
+
+    const hasSeparateChevron = await page.evaluate(() =>
+      Boolean(document.getElementById("header-rules-trigger"))
+    );
+    if (hasSeparateChevron) {
+      failures.push("[header 1280px] #header-rules-trigger chevron button should not exist");
+    }
+
+    await page.hover("[data-rules-dropdown]");
+    await page.waitForSelector("#header-rules-menu:not([hidden])");
+
+    const rulesExpandedOnHover = await page.getAttribute("#header-rules-link", "aria-expanded");
+    if (rulesExpandedOnHover !== "true") {
+      failures.push(`[header 1280px] #header-rules-link aria-expanded="${rulesExpandedOnHover}" expected "true" on hover`);
+    }
+
+    const dropdownText = await page.textContent("#header-rules-menu");
+    if (dropdownText?.includes("Playtest Overview")) {
+      failures.push("[header 1280px] #header-rules-menu should not include 'Playtest Overview'");
+    }
+
+    await runAxeOnPage(page, "desktop-rules-dropdown-open [light, 1280px]", failures);
+    await context.close();
+  }
+
+  // 4. Interactive Pagefind search check (1280px & 375px)
+  for (const vp of [
+    { name: "desktop", width: 1280, height: 800, scheme: "light" },
+    { name: "phone", width: 375, height: 812, scheme: "dark" },
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width: vp.width, height: vp.height },
+      colorScheme: vp.scheme,
+    });
+    const page = await context.newPage();
+
+    let pagefindFetchedBeforeInput = false;
+    let pagefindFetchedTotal = 0;
+    page.on("request", (req) => {
+      if (req.url().includes("/pagefind/pagefind.js")) {
+        pagefindFetchedTotal += 1;
+      }
+    });
+
+    await page.goto(`${baseUrl}/playtest/`, { waitUntil: "networkidle" });
+    if (pagefindFetchedTotal > 0) {
+      pagefindFetchedBeforeInput = true;
+    }
+    if (pagefindFetchedBeforeInput) {
+      failures.push(`[search ${vp.name}] /pagefind/pagefind.js was fetched before user interaction`);
+    }
+
+    await page.keyboard.press("Control+k");
+    await page.fill("#site-search-input", "Armor");
+    await page.waitForSelector('#site-search-results a[role="option"]');
+
+    const expanded = await page.getAttribute("#site-search-input", "aria-expanded");
+    if (expanded !== "true") {
+      failures.push(`[search ${vp.name}] aria-expanded was "${expanded}" instead of "true"`);
+    }
+
+    await page.keyboard.press("ArrowDown");
+    const activeDesc = await page.getAttribute("#site-search-input", "aria-activedescendant");
+    if (activeDesc !== "site-search-opt-0") {
+      failures.push(`[search ${vp.name}] aria-activedescendant was "${activeDesc}" instead of "site-search-opt-0"`);
+    }
+
+    await checkOverflow(page, `search-open [${vp.scheme}, ${vp.width}px]`, failures);
+    await runAxeOnPage(page, `search-open [${vp.scheme}, ${vp.width}px]`, failures);
+
+    await page.keyboard.press("Escape");
+    const expandedAfterEsc = await page.getAttribute("#site-search-input", "aria-expanded");
+    if (expandedAfterEsc !== "false") {
+      failures.push(`[search ${vp.name}] Escape did not close search dropdown`);
+    }
+
+    await context.close();
+  }
+
+  // 5. Footer Light/Dark theme toggle checks (reflecting OS preference initially)
+  for (const scheme of SCHEMES) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      colorScheme: scheme,
+    });
+    const page = await context.newPage();
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+
+    const toggleState = await page.evaluate(() => {
+      const buttons = Array.from(
+        document.querySelectorAll("footer [data-theme-switcher] [data-theme-option]")
+      );
+      return buttons.map((b) => ({
+        mode: b.dataset.themeOption,
+        pressed: b.getAttribute("aria-pressed"),
+      }));
+    });
+
+    const expectedOther = scheme === "light" ? "dark" : "light";
+    if (
+      toggleState.length !== 2 ||
+      toggleState.find((t) => t.mode === scheme)?.pressed !== "true" ||
+      toggleState.find((t) => t.mode === expectedOther)?.pressed !== "false"
+    ) {
+      failures.push(
+        `[theme ${scheme}] Expected 2 footer options with ${scheme} pressed=true, got ${JSON.stringify(toggleState)}`
+      );
+    }
+
+    await page.click(`footer [data-theme-option="${expectedOther}"]`);
+    const afterClick = await page.evaluate(() => ({
+      meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
+      pressedLight: document
+        .querySelector('footer [data-theme-option="light"]')
+        ?.getAttribute("aria-pressed"),
+      pressedDark: document
+        .querySelector('footer [data-theme-option="dark"]')
+        ?.getAttribute("aria-pressed"),
+    }));
+
+    const expectedLightPressed = expectedOther === "light" ? "true" : "false";
+    const expectedDarkPressed = expectedOther === "dark" ? "true" : "false";
+    if (
+      afterClick.meta !== expectedOther ||
+      afterClick.pressedLight !== expectedLightPressed ||
+      afterClick.pressedDark !== expectedDarkPressed
+    ) {
+      failures.push(
+        `[theme ${scheme}] Clicking ${expectedOther} did not update meta/aria-pressed: ${JSON.stringify(afterClick)}`
+      );
+    }
+
+    await context.close();
+  }
+} finally {
+  if (browser) await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}
+
+if (failures.length > 0) {
+  console.error(`Accessibility & responsive verification failed (${failures.length}):`);
+  for (const f of failures) {
+    console.error(`  - ${f}`);
+  }
+  process.exit(1);
+}
+
+console.log(
+  `verify:a11y passed (${MATRIX_ROUTES.length} matrix routes × 3 viewports × 2 schemes + remaining routes + drawer & search checks, 0 axe violations).`
+);

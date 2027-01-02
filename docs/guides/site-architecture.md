@@ -28,8 +28,9 @@ src/
   styles/               # fonts, tokens, base, prose, global
   pages/                # index.astro + playtest/[...slug].astro
 public/
+  favicons/             # Favicons, Apple touch icon, and web app manifest
   fonts/                # Self-hosted WOFF2 fonts
-  _redirects            # Cloudflare Pages redirects (e.g. /wip -> /playtest/)
+  img/                  # Brand SVG logo
 docs/                   # Engineering documentation (never published)
 ```
 

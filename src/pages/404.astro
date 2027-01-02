@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="Page Not Found | Hardware"
+  description="The requested Hardware RPG page could not be found."
+  noindex={true}
+>
+  <section class="mx-auto flex max-w-3xl flex-col items-start px-4 py-16 sm:px-6 sm:py-24">
+    <p class="kicker mb-4">Error 404</p>
+    <h1 class="mb-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+      Page not found
+    </h1>
+    <p class="mb-8 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
+      The requested route does not exist in the Hardware RPG ruleset. Return to
+      the Playtest v0.4 rules index or use the header search to jump directly to
+      a section.
+    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="/playtest/" class="btn-primary">
+        Browse Playtest Rules
+      </a>
+      <a href="/" class="btn-secondary">
+        Back to Home
+      </a>
+    </div>
+  </section>
+</BaseLayout>

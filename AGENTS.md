@@ -38,8 +38,11 @@ git config --local core.hooksPath .githooks
 # Start local dev server
 npm run dev
 
-# Build static site to dist/
+# Build static site and Pagefind search index to dist/
 npm run build
+
+# Run build, link, and WCAG 2.2 AA accessibility checks
+npm run verify
 
 # Preview built site locally
 npm run preview
@@ -49,7 +52,7 @@ npm run preview
 
 ## Quality Bar Before Committing
 
-- `npm run build` succeeds with 0 errors.
+- `npm run build && npm run verify` succeeds with 0 errors and 0 axe-core WCAG 2.2 AA violations.
 - No RPG rules prose under `rules/` is modified by website changes.
 - `docs/`, `AGENTS.md`, `CONTRIBUTING.md`, and `rules/playtest/wip/` are excluded from `dist/`.
 - Commit messages follow [CONTRIBUTING.md](CONTRIBUTING.md) and pass `.githooks/commit-msg`.
