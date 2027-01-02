@@ -1,6 +1,7 @@
 ---
 title: Prototypes
 order: 6
+wip: true
 ---
 
 > Prototypes are the result of immeasurable capital investment in research and development, and are impossible to obtain through normal means. Corporations will ruthlessly pursue missing prototypes.
