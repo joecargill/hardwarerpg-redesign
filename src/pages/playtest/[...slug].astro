@@ -7,6 +7,14 @@ import {
   normalizePlaytestId,
   toPlaytestHref,
 } from "../../lib/rules-nav";
+import {
+  getRuleDescription,
+  LICENSE_URL,
+  PLAYTEST_VERSION,
+  SITE_NAME,
+  SITE_URL,
+  toMarkdownHref,
+} from "../../lib/rules-meta";
 
 export async function getStaticPaths() {
   const { entries, root, sections, flatPages } =
@@ -36,6 +44,11 @@ const nextPage =
     : null;
 
 const isIndexPage = isIndexEntry(entry);
+const description = getRuleDescription(entry);
+const markdownHref = toMarkdownHref(entry);
+const canonicalUrl = new URL(currentHref, SITE_URL).href;
+const markdownCanonicalUrl = new URL(markdownHref, SITE_URL).href;
+
 let childCards = [];
 if (cleanId === "") {
   childCards = sections;
@@ -57,11 +70,61 @@ if (cleanId !== "") {
   }
   breadcrumbs.push({ label: entry.data.title });
 }
+
+const breadcrumbListItems = [
+  { name: "Home", item: `${SITE_URL}/` },
+  ...(cleanId === ""
+    ? [{ name: entry.data.title, item: canonicalUrl }]
+    : breadcrumbs.map((crumb) => ({
+        name: crumb.label,
+        item: crumb.href ? new URL(crumb.href, SITE_URL).href : canonicalUrl,
+      }))),
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": `${canonicalUrl}#article`,
+      headline: entry.data.title,
+      name: entry.data.title,
+      description,
+      url: canonicalUrl,
+      mainEntityOfPage: canonicalUrl,
+      inLanguage: "en",
+      version: `Playtest ${PLAYTEST_VERSION}`,
+      license: LICENSE_URL,
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
+      },
+      encoding: {
+        "@type": "MediaObject",
+        encodingFormat: "text/markdown",
+        contentUrl: markdownCanonicalUrl,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbListItems.map((el, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: el.name,
+        item: el.item,
+      })),
+    },
+  ],
+};
 ---
 <RulesLayout
   title={entry.data.title}
-  description={entry.data.description}
+  description={description}
   currentHref={currentHref}
+  markdownHref={markdownHref}
+  jsonLd={jsonLd}
   root={root}
   sections={sections}
   prevPage={prevPage}
