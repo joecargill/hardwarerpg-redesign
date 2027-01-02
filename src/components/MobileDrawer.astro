@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BrandLogo from "./BrandLogo.astro";
 import { buildRulesNavTree } from "../lib/rules-nav";
+import { RESOURCE_LINKS } from "../lib/site-nav";
 
 interface Props {
   currentPath: string;
@@ -55,6 +56,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
         <button
           type="button"
           id="mobile-rules-trigger"
+          data-mobile-accordion-trigger
           aria-expanded={String(isRulesRoute)}
           aria-controls="mobile-rules-panel"
           class:list={[
@@ -67,7 +69,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
           <span>Rules</span>
           <svg
             aria-hidden="true"
-            data-mobile-rules-chevron
+            data-accordion-chevron
             class:list={[
               "h-4 w-4 transition-transform",
               isRulesRoute && "rotate-90",
@@ -127,13 +129,45 @@ const isRulesRoute = currentPath.startsWith("/playtest");
         </div>
       </div>
 
-      <div class="pt-3">
-        <a
-          href="https://terminal.hardwarerpg.com"
-          class="flex min-h-12 items-center px-3 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-ink-muted hover:bg-control-hover hover:text-ink"
+      <div class="border-b border-line py-3" data-mobile-resources>
+        <button
+          type="button"
+          id="mobile-resources-trigger"
+          data-mobile-accordion-trigger
+          aria-expanded="false"
+          aria-controls="mobile-resources-panel"
+          class="flex min-h-12 w-full items-center justify-between px-3 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-ink hover:bg-control-hover"
         >
-          Terminal VTT
-        </a>
+          <span>Resources</span>
+          <svg
+            aria-hidden="true"
+            data-accordion-chevron
+            class="h-4 w-4 transition-transform"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+          >
+            <path d="M6 4l4 4-4 4" />
+          </svg>
+        </button>
+
+        <div id="mobile-resources-panel" hidden class="mt-2 pl-1">
+          <nav aria-label="Resources">
+            <ul role="list" class="flex flex-col gap-1">
+              {RESOURCE_LINKS.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="flex min-h-11 items-center px-3 py-2.5 text-base text-ink-muted hover:bg-control-hover hover:text-ink"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </div>
     </div>
   </div>
@@ -144,9 +178,6 @@ const isRulesRoute = currentPath.startsWith("/playtest");
   const openBtn = document.getElementById("mobile-menu-open");
   const closeBtn = document.getElementById("mobile-menu-close");
   const pageShell = document.getElementById("page-shell");
-  const mobileRulesTrigger = document.getElementById("mobile-rules-trigger");
-  const mobileRulesPanel = document.getElementById("mobile-rules-panel");
-  const mobileRulesChevron = drawer?.querySelector<SVGElement>("[data-mobile-rules-chevron]");
 
   function openDrawer() {
     if (!drawer || !openBtn) return;
@@ -174,12 +205,17 @@ const isRulesRoute = currentPath.startsWith("/playtest");
   openBtn?.addEventListener("click", openDrawer);
   closeBtn?.addEventListener("click", () => closeDrawer(true));
 
-  mobileRulesTrigger?.addEventListener("click", () => {
-    if (!mobileRulesPanel) return;
-    const nextExpanded = mobileRulesTrigger.getAttribute("aria-expanded") !== "true";
-    mobileRulesTrigger.setAttribute("aria-expanded", String(nextExpanded));
-    mobileRulesPanel.hidden = !nextExpanded;
-    mobileRulesChevron?.classList.toggle("rotate-90", nextExpanded);
+  drawer?.querySelectorAll<HTMLButtonElement>("[data-mobile-accordion-trigger]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const panelId = trigger.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+      const nextExpanded = trigger.getAttribute("aria-expanded") !== "true";
+      trigger.setAttribute("aria-expanded", String(nextExpanded));
+      panel.hidden = !nextExpanded;
+      const chevron = trigger.querySelector<SVGElement>("[data-accordion-chevron]");
+      chevron?.classList.toggle("rotate-90", nextExpanded);
+    });
   });
 
   drawer?.addEventListener("click", (event) => {

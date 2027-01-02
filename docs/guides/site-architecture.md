@@ -48,8 +48,8 @@ docs/                   # Engineering documentation (never published)
 ## 4. Navigation & Two-Column Layout
 
 - **Landing Page (`/`):** Minimal hero with Hardware wordmark, concise intro copy, and primary CTA to `/playtest/`.
-- **Header:** Brand logo (`/`), **Rules** link (`/playtest/` on click, section dropdown on hover), **Terminal VTT** (`https://terminal.hardwarerpg.com`), search input (`⌘K` / `Ctrl K`), and `< 960px` menu trigger.
+- **Header:** Brand logo (`/`), **Rules** link (`/playtest/` on click, section dropdown on hover), **Resources** dropdown (**Terminal VTT** at `https://terminal.hardwarerpg.com` and future player resources), search input (`⌘K` / `Ctrl K`), and `< 960px` menu trigger.
 - **Two-Column Rules Layout (`RulesLayout.astro`):**
   - `>= 960px`: Sticky, independently scrollable left sidebar (`280px`) hosting `RulesToc` | generous centered prose column (no right-hand TOC rail).
-  - `< 960px`: Single column; the sticky header menu button opens `MobileDrawer` displaying the Hardware logo, expandable **Rules** first (hosting `RulesToc` with active page auto-expanded and one-tap subsection jumps), and **Terminal VTT** after **Rules**, with breadcrumbs above `<h1>`.
-- **Footer:** License section (CC-BY-SA 4.0 rules attribution and GitHub source link), Terminal VTT link, and a `Light` / `Dark` theme toggle (defaulting to OS preference).
+  - `< 960px`: Single column; the sticky header menu button opens `MobileDrawer` displaying the Hardware logo, expandable **Rules** first (hosting `RulesToc` with active page auto-expanded and one-tap subsection jumps), and expandable **Resources** (hosting **Terminal VTT**) after **Rules**, with breadcrumbs above `<h1>`.
+- **Footer:** License section (CC-BY-SA 4.0 rules attribution and GitHub source link) and a `Light` / `Dark` theme toggle (defaulting to OS preference).

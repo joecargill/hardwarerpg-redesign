@@ -324,9 +324,8 @@ try {
       );
       const rulesBtn = document.getElementById("mobile-rules-trigger");
       const rulesPanel = document.getElementById("mobile-rules-panel");
-      const terminalLink = Array.from(drawer?.querySelectorAll("a") ?? []).find(
-        (a) => a.textContent?.trim() === "Terminal VTT"
-      );
+      const resourcesBtn = document.getElementById("mobile-resources-trigger");
+      const resourcesPanel = document.getElementById("mobile-resources-panel");
       return {
         hasLogo: Boolean(logoLink),
         hasNavigationText: drawer?.textContent?.includes("Navigation") ?? false,
@@ -334,8 +333,11 @@ try {
         rulesText: rulesBtn?.textContent?.trim() ?? "",
         rulesExpanded: rulesBtn?.getAttribute("aria-expanded") ?? "",
         panelHidden: Boolean(rulesPanel?.hidden),
+        resourcesText: resourcesBtn?.textContent?.trim() ?? "",
+        resourcesExpanded: resourcesBtn?.getAttribute("aria-expanded") ?? "",
+        resourcesPanelHidden: Boolean(resourcesPanel?.hidden),
         rulesY: rulesBtn?.getBoundingClientRect().y ?? 0,
-        terminalY: terminalLink?.getBoundingClientRect().y ?? 0,
+        resourcesY: resourcesBtn?.getBoundingClientRect().y ?? 0,
       };
     });
 
@@ -346,15 +348,30 @@ try {
       drawerHomeCheck.rulesText !== "Rules" ||
       drawerHomeCheck.rulesExpanded !== "false" ||
       !drawerHomeCheck.panelHidden ||
-      drawerHomeCheck.rulesY >= drawerHomeCheck.terminalY
+      drawerHomeCheck.resourcesText !== "Resources" ||
+      drawerHomeCheck.resourcesExpanded !== "false" ||
+      !drawerHomeCheck.resourcesPanelHidden ||
+      drawerHomeCheck.rulesY >= drawerHomeCheck.resourcesY
     ) {
-      failures.push(`[drawer /] Invalid Rules/Terminal VTT ordering or state: ${JSON.stringify(drawerHomeCheck)}`);
+      failures.push(`[drawer /] Invalid Rules/Resources ordering or state: ${JSON.stringify(drawerHomeCheck)}`);
     }
 
     await page.click("#mobile-rules-trigger");
     const expandedAfterTap = await page.getAttribute("#mobile-rules-trigger", "aria-expanded");
     if (expandedAfterTap !== "true") {
       failures.push(`[drawer /] Clicking #mobile-rules-trigger did not expand Rules`);
+    }
+    await page.click("#mobile-resources-trigger");
+    const resourcesExpandedAfterTap = await page.getAttribute("#mobile-resources-trigger", "aria-expanded");
+    const hasTerminalInResources = await page.evaluate(() =>
+      Boolean(
+        Array.from(document.querySelectorAll("#mobile-resources-panel a")).find(
+          (a) => a.textContent?.trim() === "Terminal VTT"
+        )
+      )
+    );
+    if (resourcesExpandedAfterTap !== "true" || !hasTerminalInResources) {
+      failures.push(`[drawer /] Clicking #mobile-resources-trigger did not expand Resources with Terminal VTT`);
     }
     const homeRulesLinkCount = await page.evaluate(
       () => document.querySelectorAll("#mobile-rules-panel a[href]").length
@@ -420,6 +437,17 @@ try {
     }
 
     await runAxeOnPage(page, "desktop-rules-dropdown-open [light, 1280px]", failures);
+
+    await page.hover("[data-resources-dropdown]");
+    await page.waitForSelector("#header-resources-menu:not([hidden])");
+
+    const resourcesExpandedOnHover = await page.getAttribute("#header-resources-trigger", "aria-expanded");
+    const resourcesText = await page.textContent("#header-resources-menu");
+    if (resourcesExpandedOnHover !== "true" || !resourcesText?.includes("Terminal VTT")) {
+      failures.push(`[header 1280px] #header-resources-menu did not open with Terminal VTT`);
+    }
+
+    await runAxeOnPage(page, "desktop-resources-dropdown-open [light, 1280px]", failures);
     await context.close();
   }
 

@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import BrandLogo from "./BrandLogo.astro";
 import SiteSearch from "./SiteSearch.astro";
 import { buildRulesNavTree } from "../lib/rules-nav";
+import { RESOURCE_LINKS } from "../lib/site-nav";
 
 interface Props {
   currentPath: string;
@@ -30,10 +31,11 @@ const isRulesRoute = currentPath.startsWith("/playtest");
       </a>
 
       <nav aria-label="Primary" class="hidden items-center gap-5 min-[960px]:flex">
-        <div class="relative" data-rules-dropdown>
+        <div class="relative" data-nav-dropdown data-rules-dropdown>
           <a
             href="/playtest/"
             id="header-rules-link"
+            data-nav-trigger
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="header-rules-menu"
@@ -50,6 +52,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
 
           <div
             id="header-rules-menu"
+            data-nav-menu
             hidden
             class="absolute left-0 top-full z-50 w-60 pt-2"
           >
@@ -76,12 +79,41 @@ const isRulesRoute = currentPath.startsWith("/playtest");
           </div>
         </div>
 
-        <a
-          href="https://terminal.hardwarerpg.com"
-          class="px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
-        >
-          Terminal VTT
-        </a>
+        <div class="relative" data-nav-dropdown data-resources-dropdown>
+          <button
+            type="button"
+            id="header-resources-trigger"
+            data-nav-trigger
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="header-resources-menu"
+            class="inline-flex items-center px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+          >
+            Resources
+          </button>
+
+          <div
+            id="header-resources-menu"
+            data-nav-menu
+            hidden
+            class="absolute left-0 top-full z-50 w-56 pt-2"
+          >
+            <div class="border border-line-strong bg-surface-raised p-1.5 shadow-sm">
+              <ul role="list" class="flex flex-col">
+                {RESOURCE_LINKS.map((item) => (
+                  <li>
+                    <a
+                      href={item.href}
+                      class="block px-3 py-1.5 text-sm text-ink-muted hover:bg-control-hover hover:text-ink"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </nav>
     </div>
 
@@ -112,60 +144,80 @@ const isRulesRoute = currentPath.startsWith("/playtest");
 </header>
 
 <script>
-  const dropdown = document.querySelector<HTMLElement>("[data-rules-dropdown]");
-  const rulesLink = document.getElementById("header-rules-link");
-  const menu = document.getElementById("header-rules-menu");
+  const dropdowns = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-nav-dropdown]")
+  ).map((root) => ({
+    root,
+    trigger: root.querySelector<HTMLElement>("[data-nav-trigger]"),
+    menu: root.querySelector<HTMLElement>("[data-nav-menu]"),
+    closeTimer: undefined as number | undefined,
+  }));
 
-  let closeTimer: number | undefined;
-
-  function setMenuOpen(open: boolean) {
-    if (!rulesLink || !menu) return;
-    rulesLink.setAttribute("aria-expanded", String(open));
-    menu.hidden = !open;
+  function setMenuOpen(
+    item: (typeof dropdowns)[number],
+    open: boolean
+  ) {
+    if (!item.trigger || !item.menu) return;
+    if (open) {
+      for (const other of dropdowns) {
+        if (other !== item) {
+          window.clearTimeout(other.closeTimer);
+          setMenuOpen(other, false);
+        }
+      }
+    }
+    item.trigger.setAttribute("aria-expanded", String(open));
+    item.menu.hidden = !open;
   }
 
-  if (dropdown && rulesLink && menu) {
-    dropdown.addEventListener("mouseenter", () => {
-      window.clearTimeout(closeTimer);
-      setMenuOpen(true);
+  for (const item of dropdowns) {
+    const { root, trigger, menu } = item;
+    if (!trigger || !menu) continue;
+
+    root.addEventListener("mouseenter", () => {
+      window.clearTimeout(item.closeTimer);
+      setMenuOpen(item, true);
     });
 
-    dropdown.addEventListener("mouseleave", () => {
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(() => {
-        setMenuOpen(false);
+    root.addEventListener("mouseleave", () => {
+      window.clearTimeout(item.closeTimer);
+      item.closeTimer = window.setTimeout(() => {
+        setMenuOpen(item, false);
       }, 120);
     });
 
-    dropdown.addEventListener("focusin", () => {
-      window.clearTimeout(closeTimer);
-      setMenuOpen(true);
+    root.addEventListener("focusin", () => {
+      window.clearTimeout(item.closeTimer);
+      setMenuOpen(item, true);
     });
 
-    rulesLink.addEventListener("click", (event) => {
-      if (window.matchMedia("(hover: none)").matches && menu.hidden) {
+    trigger.addEventListener("click", (event) => {
+      if (trigger.tagName === "BUTTON") {
+        const nextOpen = menu.hidden;
+        setMenuOpen(item, nextOpen);
+      } else if (window.matchMedia("(hover: none)").matches && menu.hidden) {
         event.preventDefault();
-        setMenuOpen(true);
+        setMenuOpen(item, true);
       }
     });
 
     document.addEventListener("click", (event) => {
-      if (!dropdown.contains(event.target as Node)) {
-        setMenuOpen(false);
+      if (!root.contains(event.target as Node)) {
+        setMenuOpen(item, false);
       }
     });
 
-    dropdown.addEventListener("focusout", (event) => {
+    root.addEventListener("focusout", (event) => {
       const nextTarget = event.relatedTarget as Node | null;
-      if (nextTarget && !dropdown.contains(nextTarget)) {
-        setMenuOpen(false);
+      if (nextTarget && !root.contains(nextTarget)) {
+        setMenuOpen(item, false);
       }
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && rulesLink.getAttribute("aria-expanded") === "true") {
-        setMenuOpen(false);
-        rulesLink.focus();
+      if (event.key === "Escape" && trigger.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(item, false);
+        trigger.focus();
       }
     });
   }
