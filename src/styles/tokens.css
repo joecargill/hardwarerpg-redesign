@@ -13,6 +13,12 @@
   --ds-surface-well-light: oklch(0.965 0 0);
   --ds-surface-well-dark: oklch(0.24 0 0);
 
+  --ds-table-head-light: oklch(0.90 0 0);
+  --ds-table-head-dark: oklch(0.31 0 0);
+
+  --ds-table-stripe-light: oklch(0.965 0 0);
+  --ds-table-stripe-dark: oklch(0.245 0 0);
+
   --ds-control-light: oklch(1 0 0);
   --ds-control-dark: oklch(0.21 0 0);
 
@@ -25,14 +31,20 @@
   --ds-line-strong-light: oklch(0.12 0 0);
   --ds-line-strong-dark: oklch(0.82 0 0);
 
+  --ds-card-border-light: var(--ds-line-strong-light);
+  --ds-card-border-dark: var(--ds-line-dark);
+
+  --ds-card-border-hover-light: var(--ds-line-strong-light);
+  --ds-card-border-hover-dark: var(--ds-ink-subtle-dark);
+
   --ds-ink-light: oklch(0.10 0 0);
-  --ds-ink-dark: oklch(0.90 0 0);
+  --ds-ink-dark: oklch(0.93 0 0);
 
   --ds-ink-muted-light: oklch(0.42 0 0);
-  --ds-ink-muted-dark: oklch(0.74 0 0);
+  --ds-ink-muted-dark: oklch(0.77 0 0);
 
   --ds-ink-subtle-light: oklch(0.52 0 0);
-  --ds-ink-subtle-dark: oklch(0.66 0 0);
+  --ds-ink-subtle-dark: oklch(0.70 0 0);
 
   --ds-accent-light: oklch(0.10 0 0);
   --ds-accent-dark: oklch(0.88 0 0);
@@ -51,10 +63,14 @@
   --ds-surface: var(--ds-surface-light);
   --ds-surface-raised: var(--ds-surface-raised-light);
   --ds-surface-well: var(--ds-surface-well-light);
+  --ds-table-head: var(--ds-table-head-light);
+  --ds-table-stripe: var(--ds-table-stripe-light);
   --ds-control: var(--ds-control-light);
   --ds-control-hover: var(--ds-control-hover-light);
   --ds-line: var(--ds-line-light);
   --ds-line-strong: var(--ds-line-strong-light);
+  --ds-card-border: var(--ds-card-border-light);
+  --ds-card-border-hover: var(--ds-card-border-hover-light);
   --ds-ink: var(--ds-ink-light);
   --ds-ink-muted: var(--ds-ink-muted-light);
   --ds-ink-subtle: var(--ds-ink-subtle-light);
@@ -68,10 +84,14 @@
     --ds-surface: var(--ds-surface-dark);
     --ds-surface-raised: var(--ds-surface-raised-dark);
     --ds-surface-well: var(--ds-surface-well-dark);
+    --ds-table-head: var(--ds-table-head-dark);
+    --ds-table-stripe: var(--ds-table-stripe-dark);
     --ds-control: var(--ds-control-dark);
     --ds-control-hover: var(--ds-control-hover-dark);
     --ds-line: var(--ds-line-dark);
     --ds-line-strong: var(--ds-line-strong-dark);
+    --ds-card-border: var(--ds-card-border-dark);
+    --ds-card-border-hover: var(--ds-card-border-hover-dark);
     --ds-ink: var(--ds-ink-dark);
     --ds-ink-muted: var(--ds-ink-muted-dark);
     --ds-ink-subtle: var(--ds-ink-subtle-dark);
@@ -86,10 +106,14 @@
     --ds-surface: light-dark(var(--ds-surface-light), var(--ds-surface-dark));
     --ds-surface-raised: light-dark(var(--ds-surface-raised-light), var(--ds-surface-raised-dark));
     --ds-surface-well: light-dark(var(--ds-surface-well-light), var(--ds-surface-well-dark));
+    --ds-table-head: light-dark(var(--ds-table-head-light), var(--ds-table-head-dark));
+    --ds-table-stripe: light-dark(var(--ds-table-stripe-light), var(--ds-table-stripe-dark));
     --ds-control: light-dark(var(--ds-control-light), var(--ds-control-dark));
     --ds-control-hover: light-dark(var(--ds-control-hover-light), var(--ds-control-hover-dark));
     --ds-line: light-dark(var(--ds-line-light), var(--ds-line-dark));
     --ds-line-strong: light-dark(var(--ds-line-strong-light), var(--ds-line-strong-dark));
+    --ds-card-border: light-dark(var(--ds-card-border-light), var(--ds-card-border-dark));
+    --ds-card-border-hover: light-dark(var(--ds-card-border-hover-light), var(--ds-card-border-hover-dark));
     --ds-ink: light-dark(var(--ds-ink-light), var(--ds-ink-dark));
     --ds-ink-muted: light-dark(var(--ds-ink-muted-light), var(--ds-ink-muted-dark));
     --ds-ink-subtle: light-dark(var(--ds-ink-subtle-light), var(--ds-ink-subtle-dark));

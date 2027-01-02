@@ -324,9 +324,8 @@ try {
       );
       const rulesBtn = document.getElementById("mobile-rules-trigger");
       const rulesPanel = document.getElementById("mobile-rules-panel");
-      const terminalLink = Array.from(drawer?.querySelectorAll("a") ?? []).find(
-        (a) => a.textContent?.trim() === "Terminal VTT"
-      );
+      const resourcesBtn = document.getElementById("mobile-resources-trigger");
+      const resourcesPanel = document.getElementById("mobile-resources-panel");
       return {
         hasLogo: Boolean(logoLink),
         hasNavigationText: drawer?.textContent?.includes("Navigation") ?? false,
@@ -334,8 +333,11 @@ try {
         rulesText: rulesBtn?.textContent?.trim() ?? "",
         rulesExpanded: rulesBtn?.getAttribute("aria-expanded") ?? "",
         panelHidden: Boolean(rulesPanel?.hidden),
+        resourcesText: resourcesBtn?.textContent?.trim() ?? "",
+        resourcesExpanded: resourcesBtn?.getAttribute("aria-expanded") ?? "",
+        resourcesPanelHidden: Boolean(resourcesPanel?.hidden),
         rulesY: rulesBtn?.getBoundingClientRect().y ?? 0,
-        terminalY: terminalLink?.getBoundingClientRect().y ?? 0,
+        resourcesY: resourcesBtn?.getBoundingClientRect().y ?? 0,
       };
     });
 
@@ -346,15 +348,45 @@ try {
       drawerHomeCheck.rulesText !== "Rules" ||
       drawerHomeCheck.rulesExpanded !== "false" ||
       !drawerHomeCheck.panelHidden ||
-      drawerHomeCheck.rulesY >= drawerHomeCheck.terminalY
+      drawerHomeCheck.resourcesText !== "Resources" ||
+      drawerHomeCheck.resourcesExpanded !== "false" ||
+      !drawerHomeCheck.resourcesPanelHidden ||
+      drawerHomeCheck.rulesY >= drawerHomeCheck.resourcesY
     ) {
-      failures.push(`[drawer /] Invalid Rules/Terminal VTT ordering or state: ${JSON.stringify(drawerHomeCheck)}`);
+      failures.push(`[drawer /] Invalid Rules/Resources ordering or state: ${JSON.stringify(drawerHomeCheck)}`);
     }
 
     await page.click("#mobile-rules-trigger");
     const expandedAfterTap = await page.getAttribute("#mobile-rules-trigger", "aria-expanded");
     if (expandedAfterTap !== "true") {
       failures.push(`[drawer /] Clicking #mobile-rules-trigger did not expand Rules`);
+    }
+    await page.click("#mobile-resources-trigger");
+    const resourcesExpandedAfterTap = await page.getAttribute("#mobile-resources-trigger", "aria-expanded");
+    const mobileResourcesCheck = await page.evaluate(() => {
+      const sheetLink = Array.from(document.querySelectorAll("#mobile-resources-panel a")).find(
+        (a) => a.textContent?.includes("Character Sheet")
+      );
+      const vttItem = Array.from(document.querySelectorAll("#mobile-resources-panel a")).find(
+        (a) => a.textContent?.includes("Terminal VTT")
+      );
+      return {
+        sheetHref: sheetLink?.getAttribute("href") ?? null,
+        vttHref: vttItem?.getAttribute("href") ?? null,
+        vttDataHref: vttItem?.getAttribute("data-href") ?? null,
+        vttDisabled: vttItem?.getAttribute("aria-disabled") ?? null,
+        vttBadge: vttItem?.querySelector(".status-label")?.textContent?.trim() ?? null,
+      };
+    });
+    if (
+      resourcesExpandedAfterTap !== "true" ||
+      mobileResourcesCheck.sheetHref !== "https://joecargill.itch.io/hardware-rpg-character-sheet" ||
+      mobileResourcesCheck.vttHref !== null ||
+      mobileResourcesCheck.vttDataHref !== "https://terminal.hardwarerpg.com" ||
+      mobileResourcesCheck.vttDisabled !== "true" ||
+      mobileResourcesCheck.vttBadge !== "Coming soon"
+    ) {
+      failures.push(`[drawer /] Invalid Resources menu state: ${JSON.stringify(mobileResourcesCheck)}`);
     }
     const homeRulesLinkCount = await page.evaluate(
       () => document.querySelectorAll("#mobile-rules-panel a[href]").length
@@ -406,6 +438,21 @@ try {
       failures.push("[header 1280px] #header-rules-trigger chevron button should not exist");
     }
 
+    const navButtonHeights = await page.evaluate(() => {
+      const searchHeight = document.getElementById("site-search-input")?.getBoundingClientRect().height ?? 0;
+      const rulesHeight = document.getElementById("header-rules-link")?.getBoundingClientRect().height ?? 0;
+      const resourcesHeight = document.getElementById("header-resources-trigger")?.getBoundingClientRect().height ?? 0;
+      return { searchHeight, rulesHeight, resourcesHeight };
+    });
+    if (
+      Math.abs(navButtonHeights.rulesHeight - navButtonHeights.searchHeight) > 1 ||
+      Math.abs(navButtonHeights.resourcesHeight - navButtonHeights.searchHeight) > 1
+    ) {
+      failures.push(
+        `[header 1280px] Navbar button heights must match search bar: ${JSON.stringify(navButtonHeights)}`
+      );
+    }
+
     await page.hover("[data-rules-dropdown]");
     await page.waitForSelector("#header-rules-menu:not([hidden])");
 
@@ -420,6 +467,62 @@ try {
     }
 
     await runAxeOnPage(page, "desktop-rules-dropdown-open [light, 1280px]", failures);
+
+    await page.hover("[data-resources-dropdown]");
+    await page.waitForSelector("#header-resources-menu:not([hidden])");
+
+    const resourcesExpandedOnHover = await page.getAttribute("#header-resources-trigger", "aria-expanded");
+    const desktopResourcesCheck = await page.evaluate(() => {
+      const sheetLink = Array.from(document.querySelectorAll("#header-resources-menu a")).find(
+        (a) => a.textContent?.includes("Character Sheet")
+      );
+      const vttItem = Array.from(document.querySelectorAll("#header-resources-menu a")).find(
+        (a) => a.textContent?.includes("Terminal VTT")
+      );
+      return {
+        sheetHref: sheetLink?.getAttribute("href") ?? null,
+        vttHref: vttItem?.getAttribute("href") ?? null,
+        vttDataHref: vttItem?.getAttribute("data-href") ?? null,
+        vttDisabled: vttItem?.getAttribute("aria-disabled") ?? null,
+        vttBadge: vttItem?.querySelector(".status-label")?.textContent?.trim() ?? null,
+      };
+    });
+    if (
+      resourcesExpandedOnHover !== "true" ||
+      desktopResourcesCheck.sheetHref !== "https://joecargill.itch.io/hardware-rpg-character-sheet" ||
+      desktopResourcesCheck.vttHref !== null ||
+      desktopResourcesCheck.vttDataHref !== "https://terminal.hardwarerpg.com" ||
+      desktopResourcesCheck.vttDisabled !== "true" ||
+      desktopResourcesCheck.vttBadge !== "Coming soon"
+    ) {
+      failures.push(`[header 1280px] #header-resources-menu mismatch: ${JSON.stringify(desktopResourcesCheck)}`);
+    }
+
+    await runAxeOnPage(page, "desktop-resources-dropdown-open [light, 1280px]", failures);
+
+    await page.goto(`${baseUrl}/playtest/core-rules/`, { waitUntil: "networkidle" });
+    await page.hover("[data-rules-dropdown]");
+    await page.waitForSelector("#header-rules-menu:not([hidden])");
+
+    const activeDropdownCheck = await page.evaluate(() => {
+      const active = document.querySelector('#header-rules-menu a[aria-current="page"]');
+      return {
+        text: active?.textContent?.trim() ?? null,
+        hasAccentBg: active?.classList.contains("bg-accent") ?? false,
+        hasAccentInk: active?.classList.contains("text-accent-ink") ?? false,
+      };
+    });
+    if (
+      activeDropdownCheck.text !== "Core Rules" ||
+      !activeDropdownCheck.hasAccentBg ||
+      !activeDropdownCheck.hasAccentInk
+    ) {
+      failures.push(
+        `[header 1280px] #header-rules-menu active item highlight mismatch: ${JSON.stringify(activeDropdownCheck)}`
+      );
+    }
+
+    await runAxeOnPage(page, "desktop-rules-dropdown-active [light, 1280px]", failures);
     await context.close();
   }
 
@@ -477,60 +580,178 @@ try {
     await context.close();
   }
 
-  // 5. Footer Light/Dark theme toggle checks (reflecting OS preference initially)
+  // 5. Navbar & mobile drawer icon-only theme toggle checks (reflecting OS preference initially)
   for (const scheme of SCHEMES) {
-    const context = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
-      colorScheme: scheme,
-    });
-    const page = await context.newPage();
-    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    // 5a. Desktop navbar toggle (right of search, none in footer)
+    {
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 800 },
+        colorScheme: scheme,
+      });
+      const page = await context.newPage();
+      await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
 
-    const toggleState = await page.evaluate(() => {
-      const buttons = Array.from(
-        document.querySelectorAll("footer [data-theme-switcher] [data-theme-option]")
-      );
-      return buttons.map((b) => ({
-        mode: b.dataset.themeOption,
-        pressed: b.getAttribute("aria-pressed"),
-      }));
-    });
+      const readDesktopState = () =>
+        page.evaluate(() => {
+          const footerCount = document.querySelectorAll("footer [data-theme-toggle]").length;
+          const buttons = Array.from(document.querySelectorAll("header [data-theme-toggle]"));
+          const btn = buttons[0];
+          const sun = btn?.querySelector('[data-theme-icon="sun"]');
+          const moon = btn?.querySelector('[data-theme-icon="moon"]');
+          const searchInput = document.getElementById("site-search-input");
+          return {
+            footerCount,
+            count: buttons.length,
+            text: btn?.textContent?.trim() ?? null,
+            pressed: btn?.getAttribute("aria-pressed") ?? null,
+            label: btn?.getAttribute("aria-label") ?? null,
+            title: btn?.getAttribute("title") ?? null,
+            sunDisplay: sun ? getComputedStyle(sun).display : null,
+            moonDisplay: moon ? getComputedStyle(moon).display : null,
+            toggleRect: btn?.getBoundingClientRect().toJSON() ?? null,
+            searchRect: searchInput?.getBoundingClientRect().toJSON() ?? null,
+            meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content") ?? null,
+            stored: localStorage.getItem("color-scheme"),
+          };
+        });
 
-    const expectedOther = scheme === "light" ? "dark" : "light";
-    if (
-      toggleState.length !== 2 ||
-      toggleState.find((t) => t.mode === scheme)?.pressed !== "true" ||
-      toggleState.find((t) => t.mode === expectedOther)?.pressed !== "false"
-    ) {
-      failures.push(
-        `[theme ${scheme}] Expected 2 footer options with ${scheme} pressed=true, got ${JSON.stringify(toggleState)}`
-      );
+      const initialState = await readDesktopState();
+      const initialIsDark = scheme === "dark";
+      const expectedInitialLabel = initialIsDark ? "Switch to light theme" : "Switch to dark theme";
+
+      if (
+        initialState.footerCount !== 0 ||
+        initialState.count !== 1 ||
+        initialState.text !== "" ||
+        initialState.pressed !== String(initialIsDark) ||
+        initialState.label !== expectedInitialLabel ||
+        initialState.title !== expectedInitialLabel ||
+        (initialIsDark ? initialState.sunDisplay !== "none" : initialState.sunDisplay === "none") ||
+        (initialIsDark ? initialState.moonDisplay === "none" : initialState.moonDisplay !== "none") ||
+        !initialState.toggleRect ||
+        !initialState.searchRect ||
+        initialState.toggleRect.x < initialState.searchRect.x + initialState.searchRect.width - 1 ||
+        Math.abs(initialState.toggleRect.height - initialState.searchRect.height) > 1 ||
+        Math.abs(initialState.toggleRect.width - initialState.toggleRect.height) > 1 ||
+        initialState.meta !== "light dark" ||
+        initialState.stored !== null
+      ) {
+        failures.push(
+          `[theme desktop ${scheme}] Initial navbar toggle state mismatch: ${JSON.stringify(initialState)}`
+        );
+      }
+
+      const expectedOther = scheme === "light" ? "dark" : "light";
+      await page.click("header [data-theme-toggle]");
+      const afterFirstClick = await readDesktopState();
+      const firstClickIsDark = expectedOther === "dark";
+      const expectedFirstLabel = firstClickIsDark ? "Switch to light theme" : "Switch to dark theme";
+
+      if (
+        afterFirstClick.meta !== expectedOther ||
+        afterFirstClick.stored !== expectedOther ||
+        afterFirstClick.pressed !== String(firstClickIsDark) ||
+        afterFirstClick.label !== expectedFirstLabel ||
+        afterFirstClick.title !== expectedFirstLabel ||
+        (firstClickIsDark ? afterFirstClick.sunDisplay !== "none" : afterFirstClick.sunDisplay === "none") ||
+        (firstClickIsDark ? afterFirstClick.moonDisplay === "none" : afterFirstClick.moonDisplay !== "none")
+      ) {
+        failures.push(
+          `[theme desktop ${scheme}] First click did not override to ${expectedOther}: ${JSON.stringify(afterFirstClick)}`
+        );
+      }
+
+      await page.click("header [data-theme-toggle]");
+      const afterSecondClick = await readDesktopState();
+
+      if (
+        afterSecondClick.meta !== "light dark" ||
+        afterSecondClick.stored !== null ||
+        afterSecondClick.pressed !== String(initialIsDark) ||
+        afterSecondClick.label !== expectedInitialLabel ||
+        afterSecondClick.title !== expectedInitialLabel ||
+        (initialIsDark ? afterSecondClick.sunDisplay !== "none" : afterSecondClick.sunDisplay === "none") ||
+        (initialIsDark ? afterSecondClick.moonDisplay === "none" : afterSecondClick.moonDisplay !== "none")
+      ) {
+        failures.push(
+          `[theme desktop ${scheme}] Second click did not revert to system default: ${JSON.stringify(afterSecondClick)}`
+        );
+      }
+
+      await context.close();
     }
 
-    await page.click(`footer [data-theme-option="${expectedOther}"]`);
-    const afterClick = await page.evaluate(() => ({
-      meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
-      pressedLight: document
-        .querySelector('footer [data-theme-option="light"]')
-        ?.getAttribute("aria-pressed"),
-      pressedDark: document
-        .querySelector('footer [data-theme-option="dark"]')
-        ?.getAttribute("aria-pressed"),
-    }));
+    // 5b. Mobile drawer toggle (centered at bottom of menu, header toggle hidden)
+    {
+      const context = await browser.newContext({
+        viewport: { width: 375, height: 812 },
+        colorScheme: scheme,
+      });
+      const page = await context.newPage();
+      await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
 
-    const expectedLightPressed = expectedOther === "light" ? "true" : "false";
-    const expectedDarkPressed = expectedOther === "dark" ? "true" : "false";
-    if (
-      afterClick.meta !== expectedOther ||
-      afterClick.pressedLight !== expectedLightPressed ||
-      afterClick.pressedDark !== expectedDarkPressed
-    ) {
-      failures.push(
-        `[theme ${scheme}] Clicking ${expectedOther} did not update meta/aria-pressed: ${JSON.stringify(afterClick)}`
+      const headerToggleRect = await page.evaluate(() =>
+        document.querySelector("header [data-theme-toggle]")?.getBoundingClientRect().toJSON() ?? null
       );
-    }
+      if (headerToggleRect && (headerToggleRect.width !== 0 || headerToggleRect.height !== 0)) {
+        failures.push(
+          `[theme mobile ${scheme}] header [data-theme-toggle] should be hidden at 375px: ${JSON.stringify(headerToggleRect)}`
+        );
+      }
 
-    await context.close();
+      await page.click("#mobile-menu-open");
+      await page.waitForSelector("#mobile-nav-drawer:not([hidden])");
+
+      const readDrawerState = () =>
+        page.evaluate(() => {
+          const btn = document.querySelector("#mobile-nav-drawer [data-theme-toggle]");
+          const resourcesTrigger = document.getElementById("mobile-resources-trigger");
+          const drawerHidden = Boolean(document.getElementById("mobile-nav-drawer")?.hidden);
+          return {
+            drawerHidden,
+            rect: btn?.getBoundingClientRect().toJSON() ?? null,
+            resourcesY: resourcesTrigger?.getBoundingClientRect().y ?? 0,
+            pressed: btn?.getAttribute("aria-pressed") ?? null,
+            meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content") ?? null,
+            stored: localStorage.getItem("color-scheme"),
+          };
+        });
+
+      const initialDrawer = await readDrawerState();
+      const centerDiff = initialDrawer.rect
+        ? Math.abs(initialDrawer.rect.x + initialDrawer.rect.width / 2 - 375 / 2)
+        : 999;
+
+      if (
+        !initialDrawer.rect ||
+        initialDrawer.rect.width < 44 ||
+        initialDrawer.rect.height < 44 ||
+        Math.abs(initialDrawer.rect.width - initialDrawer.rect.height) > 1 ||
+        initialDrawer.rect.y <= initialDrawer.resourcesY ||
+        initialDrawer.rect.y >= 400 ||
+        centerDiff > 2
+      ) {
+        failures.push(
+          `[theme mobile ${scheme}] Drawer toggle positioning/size mismatch: ${JSON.stringify(initialDrawer)}`
+        );
+      }
+
+      const expectedOther = scheme === "light" ? "dark" : "light";
+      await page.click("#mobile-nav-drawer [data-theme-toggle]");
+      const afterDrawerClick = await readDrawerState();
+      if (
+        afterDrawerClick.drawerHidden ||
+        afterDrawerClick.meta !== expectedOther ||
+        afterDrawerClick.stored !== expectedOther ||
+        afterDrawerClick.pressed !== String(expectedOther === "dark")
+      ) {
+        failures.push(
+          `[theme mobile ${scheme}] Drawer toggle click failed: ${JSON.stringify(afterDrawerClick)}`
+        );
+      }
+
+      await context.close();
+    }
   }
 } finally {
   if (browser) await browser.close();

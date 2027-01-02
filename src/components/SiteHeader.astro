@@ -2,7 +2,9 @@
 import { getCollection } from "astro:content";
 import BrandLogo from "./BrandLogo.astro";
 import SiteSearch from "./SiteSearch.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { buildRulesNavTree } from "../lib/rules-nav";
+import { RESOURCE_LINKS } from "../lib/site-nav";
 
 interface Props {
   currentPath: string;
@@ -13,6 +15,7 @@ const entries = await getCollection("playtest");
 const { sections } = buildRulesNavTree(entries);
 
 const isRulesRoute = currentPath.startsWith("/playtest");
+const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
 ---
 <header
   class="sticky top-0 z-40 border-b border-line-strong bg-surface/95 backdrop-blur-xs"
@@ -25,21 +28,22 @@ const isRulesRoute = currentPath.startsWith("/playtest");
         class="inline-flex min-h-11 items-center py-1 text-ink hover:opacity-80 sm:min-h-0"
         aria-label="Hardware RPG home"
       >
-        <BrandLogo class="h-5 w-auto sm:h-6" />
+        <BrandLogo class="h-7 w-auto sm:h-6" />
         <span class="sr-only">Hardware</span>
       </a>
 
-      <nav aria-label="Primary" class="hidden items-center gap-5 min-[960px]:flex">
-        <div class="relative" data-rules-dropdown>
+      <nav aria-label="Primary" class="hidden items-center gap-2 min-[960px]:flex">
+        <div class="relative" data-nav-dropdown data-rules-dropdown>
           <a
             href="/playtest/"
             id="header-rules-link"
+            data-nav-trigger
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="header-rules-menu"
             aria-current={currentPath === "/playtest/" ? "page" : undefined}
             class:list={[
-              "inline-flex items-center px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
+              "inline-flex h-10 items-center px-3 font-mono text-sm font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
               isRulesRoute
                 ? "text-ink underline decoration-2 underline-offset-4"
                 : "text-ink-muted hover:text-ink",
@@ -50,43 +54,97 @@ const isRulesRoute = currentPath.startsWith("/playtest");
 
           <div
             id="header-rules-menu"
+            data-nav-menu
             hidden
             class="absolute left-0 top-full z-50 w-60 pt-2"
           >
             <div class="border border-line-strong bg-surface-raised p-1.5 shadow-sm">
+              <ul role="list" class="flex flex-col gap-0.5">
+                {sections.map((section) => {
+                  const isSectionActive = normalizedPath === section.href;
+                  const hasActiveChild = section.children.some(
+                    (child) => normalizedPath === child.href
+                  );
+                  return (
+                    <li>
+                      <a
+                        href={section.href}
+                        aria-current={isSectionActive ? "page" : undefined}
+                        class:list={[
+                          "block px-3 py-1.5 text-sm transition-colors",
+                          isSectionActive
+                            ? "bg-accent font-semibold text-accent-ink hover:bg-accent-hover focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
+                            : hasActiveChild
+                              ? "font-semibold text-ink hover:bg-control-hover"
+                              : "text-ink-muted hover:bg-control-hover hover:text-ink",
+                        ]}
+                      >
+                        {section.title}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative" data-nav-dropdown data-resources-dropdown>
+          <button
+            type="button"
+            id="header-resources-trigger"
+            data-nav-trigger
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="header-resources-menu"
+            class="inline-flex h-10 cursor-pointer items-center px-3 font-mono text-sm font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+          >
+            Resources
+          </button>
+
+          <div
+            id="header-resources-menu"
+            data-nav-menu
+            hidden
+            class="absolute left-0 top-full z-50 w-68 pt-2"
+          >
+            <div class="border border-line-strong bg-surface-raised p-1.5 shadow-sm">
               <ul role="list" class="flex flex-col">
-                {sections.map((section) => (
+                {RESOURCE_LINKS.map((item) => (
                   <li>
-                    <a
-                      href={section.href}
-                      aria-current={currentPath === section.href ? "page" : undefined}
-                      class:list={[
-                        "block px-3 py-1.5 text-sm hover:bg-control-hover",
-                        currentPath === section.href
-                          ? "font-semibold text-ink underline underline-offset-4"
-                          : "text-ink-muted hover:text-ink",
-                      ]}
-                    >
-                      {section.title}
-                    </a>
+                    {item.disabled ? (
+                      <a
+                        role="link"
+                        aria-disabled="true"
+                        data-href={item.href}
+                        class="flex cursor-not-allowed items-center justify-between gap-2 px-3 py-1.5 text-sm text-ink-muted hover:bg-control-hover hover:text-ink"
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && <span class="status-label">{item.badge}</span>}
+                      </a>
+                    ) : (
+                      <a
+                        href={item.href}
+                        class="flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-ink-muted hover:bg-control-hover hover:text-ink"
+                      >
+                        <span>{item.label}</span>
+                        {item.badge && <span class="status-label">{item.badge}</span>}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
             </div>
           </div>
         </div>
-
-        <a
-          href="https://terminal.hardwarerpg.com"
-          class="px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
-        >
-          Terminal VTT
-        </a>
       </nav>
     </div>
 
-    <div class="col-span-2 row-start-2 w-full sm:col-span-1 sm:row-start-auto sm:ml-auto sm:w-auto">
+    <div class="col-span-2 row-start-2 w-full sm:col-span-1 sm:row-start-auto sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-2">
       <SiteSearch />
+      <div class="hidden shrink-0 min-[960px]:block">
+        <ThemeToggle size="header" />
+      </div>
     </div>
 
     <button
@@ -95,7 +153,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
       aria-expanded="false"
       aria-controls="mobile-nav-drawer"
       aria-label="Open navigation menu"
-      class="col-start-2 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end text-ink hover:bg-control-hover sm:col-start-auto sm:row-start-auto min-[960px]:hidden"
+      class="col-start-2 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end text-ink hover:bg-control-hover sm:col-start-auto sm:row-start-auto sm:h-10 sm:w-10 min-[960px]:hidden"
     >
       <svg
         aria-hidden="true"
@@ -112,60 +170,80 @@ const isRulesRoute = currentPath.startsWith("/playtest");
 </header>
 
 <script>
-  const dropdown = document.querySelector<HTMLElement>("[data-rules-dropdown]");
-  const rulesLink = document.getElementById("header-rules-link");
-  const menu = document.getElementById("header-rules-menu");
+  const dropdowns = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-nav-dropdown]")
+  ).map((root) => ({
+    root,
+    trigger: root.querySelector<HTMLElement>("[data-nav-trigger]"),
+    menu: root.querySelector<HTMLElement>("[data-nav-menu]"),
+    closeTimer: undefined as number | undefined,
+  }));
 
-  let closeTimer: number | undefined;
-
-  function setMenuOpen(open: boolean) {
-    if (!rulesLink || !menu) return;
-    rulesLink.setAttribute("aria-expanded", String(open));
-    menu.hidden = !open;
+  function setMenuOpen(
+    item: (typeof dropdowns)[number],
+    open: boolean
+  ) {
+    if (!item.trigger || !item.menu) return;
+    if (open) {
+      for (const other of dropdowns) {
+        if (other !== item) {
+          window.clearTimeout(other.closeTimer);
+          setMenuOpen(other, false);
+        }
+      }
+    }
+    item.trigger.setAttribute("aria-expanded", String(open));
+    item.menu.hidden = !open;
   }
 
-  if (dropdown && rulesLink && menu) {
-    dropdown.addEventListener("mouseenter", () => {
-      window.clearTimeout(closeTimer);
-      setMenuOpen(true);
+  for (const item of dropdowns) {
+    const { root, trigger, menu } = item;
+    if (!trigger || !menu) continue;
+
+    root.addEventListener("mouseenter", () => {
+      window.clearTimeout(item.closeTimer);
+      setMenuOpen(item, true);
     });
 
-    dropdown.addEventListener("mouseleave", () => {
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(() => {
-        setMenuOpen(false);
+    root.addEventListener("mouseleave", () => {
+      window.clearTimeout(item.closeTimer);
+      item.closeTimer = window.setTimeout(() => {
+        setMenuOpen(item, false);
       }, 120);
     });
 
-    dropdown.addEventListener("focusin", () => {
-      window.clearTimeout(closeTimer);
-      setMenuOpen(true);
+    root.addEventListener("focusin", () => {
+      window.clearTimeout(item.closeTimer);
+      setMenuOpen(item, true);
     });
 
-    rulesLink.addEventListener("click", (event) => {
-      if (window.matchMedia("(hover: none)").matches && menu.hidden) {
+    trigger.addEventListener("click", (event) => {
+      if (trigger.tagName === "BUTTON") {
+        const nextOpen = menu.hidden;
+        setMenuOpen(item, nextOpen);
+      } else if (window.matchMedia("(hover: none)").matches && menu.hidden) {
         event.preventDefault();
-        setMenuOpen(true);
+        setMenuOpen(item, true);
       }
     });
 
     document.addEventListener("click", (event) => {
-      if (!dropdown.contains(event.target as Node)) {
-        setMenuOpen(false);
+      if (!root.contains(event.target as Node)) {
+        setMenuOpen(item, false);
       }
     });
 
-    dropdown.addEventListener("focusout", (event) => {
+    root.addEventListener("focusout", (event) => {
       const nextTarget = event.relatedTarget as Node | null;
-      if (nextTarget && !dropdown.contains(nextTarget)) {
-        setMenuOpen(false);
+      if (nextTarget && !root.contains(nextTarget)) {
+        setMenuOpen(item, false);
       }
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && rulesLink.getAttribute("aria-expanded") === "true") {
-        setMenuOpen(false);
-        rulesLink.focus();
+      if (event.key === "Escape" && trigger.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(item, false);
+        trigger.focus();
       }
     });
   }

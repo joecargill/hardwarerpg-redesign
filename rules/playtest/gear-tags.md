@@ -5,7 +5,7 @@ order: 6
 
 ## General
 
-|             |                                                           |
+| Tag         | Effect                                                    |
 | ----------- | --------------------------------------------------------- |
 | *bulky*     | Takes up 2 inventory slots.                               |
 | _concealed_ | Hidden to the naked eye. Undetectable without technology. |
@@ -17,7 +17,7 @@ order: 6
 
 ## Combat
 
-|               |                                                                                                                                                                        |
+| Tag           | Effect                                                                                                                                                                 |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | *autofire*    | Weapon can perform **Burst** or **Suppress** attack actions.                                                                                                           |
 | *blast*       | Attacks affect all targets in the area, rolling damage separately for each target. If unsure how many targets can be affected, roll the related damage die for result. |

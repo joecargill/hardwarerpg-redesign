@@ -42,6 +42,7 @@ const requiredArtifacts = [
   "sitemap-0.xml",
   "favicon.ico",
   "favicons/site.webmanifest",
+  "_redirects",
 ];
 
 for (const rel of requiredArtifacts) {
@@ -50,8 +51,15 @@ for (const rel of requiredArtifacts) {
   }
 }
 
-if (fs.existsSync(path.join(DIST_DIR, "_redirects"))) {
-  fail("Forbidden dist/_redirects file found (legacy /wip redirect must not be present).");
+const redirectsPath = path.join(DIST_DIR, "_redirects");
+if (fs.existsSync(redirectsPath)) {
+  const redirectsContent = fs.readFileSync(redirectsPath, "utf8");
+  if (!/^\/rules\s+\/playtest\/\s+302$/m.test(redirectsContent) || !/^\/rules\/\s+\/playtest\/\s+302$/m.test(redirectsContent)) {
+    fail("dist/_redirects must redirect /rules and /rules/ to /playtest/ with status 302.");
+  }
+  if (/\/wip\b/i.test(redirectsContent)) {
+    fail("Forbidden /wip redirect found in dist/_redirects.");
+  }
 }
 
 // 2. Zero leakage of docs/, AGENTS.md, CONTRIBUTING.md, wip/

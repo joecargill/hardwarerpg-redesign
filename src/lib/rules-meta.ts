@@ -14,6 +14,17 @@ export const LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/";
 export const CAIRN_ATTRIBUTION =
   "Adapted from Cairn by Yochai Gal (https://cairnrpg.com), CC-BY-SA 4.0";
 export const TERMINAL_URL = "https://terminal.hardwarerpg.com";
+export const DEFAULT_WIP_NOTICE =
+  "Work in progress. These rules are incomplete or subject to change.";
+
+export function getWipNotice(entry: CollectionEntry<"playtest">): string | null {
+  if (entry.data.wip === true) return DEFAULT_WIP_NOTICE;
+  if (typeof entry.data.wip === "string") {
+    const trimmed = entry.data.wip.trim();
+    return trimmed ? trimmed : null;
+  }
+  return null;
+}
 
 export const RULES_DESCRIPTIONS: Record<string, string> = {
   "": "Overview and section index for the Hardware RPG Playtest v0.4 cyberpunk tabletop roleplaying ruleset.",
@@ -167,6 +178,11 @@ export function renderEntryMarkdown(
     );
   } else {
     lines.push("", `Canonical URL: ${canonicalUrl}`);
+  }
+
+  const wipNotice = getWipNotice(entry);
+  if (wipNotice) {
+    lines.push("", `> ${wipNotice}`);
   }
 
   if (body) {

@@ -1,0 +1,4 @@
+# Canonical rules URL — update destination once rules graduate from /playtest/.
+/rules   /playtest/ 302
+/rules/  /playtest/ 302
+/rules/* /playtest/:splat 302

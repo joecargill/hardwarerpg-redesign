@@ -23,26 +23,29 @@ Do not use serif fonts (`font-serif`) anywhere in website views.
 ## 2. Geometry & Borders
 
 - **Sharp `0px` corners:** All containers, cards, buttons, inputs, and tables use `0px` border radius (`--radius-outer: 0px`, `--radius-inner: 0px`). Do not use rounded corners or pills.
-- **Restrained framing:** Keep navigation, headers, and surrounding interface elements understated—avoid dense app-style boxed panels or heavy dashboard widgets around prose. Favor whitespace, hairline dividers (`--ds-line`), and subtle left-edge structural accents (`--ds-line-strong`) for index cards and active navigation states.
-- **Sparing Module Frame (`.panel-module`):** Reserve chamfered `0px` accents sparingly where they aid scannability without competing with prose.
-- **Border discipline:**
+- **Restrained framing:** Keep navigation, headers, and surrounding interface elements understated—avoid dense app-style boxed panels or heavy dashboard widgets around prose. Favor whitespace, hairline dividers (`--ds-line`), and subtle left-edge structural accents (`--ds-line-strong`) for active navigation states.
+- **Sparing Module Frame, Chamfered Page Title Bars & Index Cards:** Reserve 45-degree chamfered top-left corners (`clip-path: polygon(...)`) for standard rules page title bars (`.page-title-bar` inverted monochrome `<h1>` bars) and `.panel-module` accents; index pages use a larger plain display-scale `<h1>` (`.page-title-index`) without a background bar. Index page link cards (`.index-card`) use a `2px` `--ds-card-border` (`--ds-line-strong` in light mode, muted `--ds-line` in dark mode so heavy borders do not compete with text on dark backgrounds), a `4px` left border, and a `10px` bottom-right 45-degree bevel (`corner-shape: bevel` with `clip-path` + `linear-gradient` fallback), while page pagination buttons (`.pager-card`) use a uniform `1px` `--ds-line` border on all four sides (darkening to `--ds-line-strong` on hover).
+- **Border & Divider Discipline:**
+  - Avoid redundant horizontal rules (such as dividers under page `<h1>` titles or above bordered navigation cards).
   - `--ds-line-strong` (`1px` or `2px`): header divider, active nav bar, primary buttons, form inputs, card left-accent.
-  - `--ds-line` (`1px`): table rules, sidebar divider, section dividers, subtle separators.
-  - Hover states use a neutral surface shift (`--ds-control-hover`); primary CTAs use inverted solid fills (`--ds-accent` / `--ds-accent-ink`).
+  - `--ds-line` (`1px`): section `H2` underlines, table rules, footer divider, subtle separators.
+  - Hover states use a neutral surface shift (`--ds-control-hover`); primary CTAs and page title bars use inverted solid fills (`--ds-accent` / `--ds-accent-ink`).
 
 ---
 
 ## 3. Monochrome Tokens & Light/Dark Theming
 
-The site defaults to OS preference via `<meta name="color-scheme" content="light dark">` and `:root { color-scheme: light dark; }`. A footer `Light` / `Dark` toggle reflects the active OS preference initially, persists explicit selections to `localStorage`, and updates `<meta name="color-scheme">` in `<head>` before first paint (zero FOUC).
+The site defaults to OS preference via `<meta name="color-scheme" content="light dark">` and `:root { color-scheme: light dark; }`. An icon-only theme toggle (sun/moon icon button matching Terminal VTT, placed to the right of search in the desktop navbar and centered at the bottom of the mobile drawer) reflects the active OS preference initially, stores explicit overrides to `localStorage`, reverts to system default (`light dark`) when toggled back, and updates `<meta name="color-scheme">` in `<head>` before first paint (zero FOUC).
 
 | Semantic Token | Light Mode | Dark Mode | Usage |
 | :--- | :--- | :--- | :--- |
 | `--ds-canvas` / `--ds-surface` | `oklch(1 0 0)` | `oklch(0.21 0 0)` | Page and primary container backgrounds |
-| `--ds-surface-raised` / `-well` | `oklch(0.985 0 0)` / `0.965` | `oklch(0.24 0 0)` | Elevated dropdowns, code blocks, striped table rows |
+| `--ds-surface-raised` / `-well` | `oklch(0.985 0 0)` / `0.965` | `oklch(0.24 0 0)` | Elevated dropdowns, code blocks, quote blocks |
+| `--ds-table-head` | `oklch(0.90 0 0)` | `oklch(0.31 0 0)` | Table header row background |
+| `--ds-table-stripe` | `oklch(0.965 0 0)` | `oklch(0.245 0 0)` | Alternating (even) table body row background |
 | `--ds-control-hover` | `oklch(0.94 0 0)` | `oklch(0.28 0 0)` | Hover feedback on nav links, buttons, search results |
 | `--ds-accent` / `--ds-accent-ink` | `oklch(0.10 0 0)` / `1` | `oklch(0.88 0 0)` / `0.21` | Primary CTA buttons, active focus/scroll markers |
-| `--ds-ink` / `-muted` / `-subtle` | `0.10` / `0.42` / `0.52` | `0.90` / `0.74` / `0.66` | Primary text, secondary labels, subtle hints |
+| `--ds-ink` / `-muted` / `-subtle` | `0.10` / `0.42` / `0.52` | `0.93` / `0.77` / `0.70` | Primary text, secondary labels, subtle hints |
 | `--ds-line-strong` | `oklch(0.12 0 0)` | `oklch(0.82 0 0)` | Outer frames, primary buttons, inputs, active bars |
 | `--ds-line` | `oklch(0.70 0 0)` | `oklch(0.52 0 0)` | Dividers, table borders, sidebar border |
 

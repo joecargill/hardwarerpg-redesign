@@ -28,8 +28,8 @@ const isDrawer = variant === "drawer";
         aria-current={currentHref === root.href ? "page" : undefined}
         class:list={[
           isDrawer
-            ? "flex min-h-11 items-center px-3 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider transition-colors"
-            : "block px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors",
+            ? "flex min-h-11 items-center px-3 py-2.5 font-mono text-lg font-semibold uppercase tracking-wider transition-colors"
+            : "block px-2 py-1.5 font-mono text-lg font-semibold uppercase tracking-wider transition-colors",
           currentHref === root.href
             ? "bg-accent text-accent-ink hover:bg-accent-hover"
             : "text-ink-muted hover:bg-control-hover hover:text-ink",
@@ -70,7 +70,7 @@ const isDrawer = variant === "drawer";
               class:list={[
                 isDrawer
                   ? "flex min-h-11 flex-1 items-center px-3 py-2.5 text-base text-inherit focus-visible:-outline-offset-2"
-                  : "flex-1 px-2 py-1.5 text-sm text-inherit focus-visible:-outline-offset-2",
+                  : "flex-1 px-2 py-1.5 text-base text-inherit focus-visible:-outline-offset-2",
                 isSectionActive && "focus-visible:outline-accent-ink",
               ]}
             >
@@ -82,7 +82,7 @@ const isDrawer = variant === "drawer";
                 type="button"
                 class:list={[
                   "toc-toggle inline-flex shrink-0 items-center justify-center text-current focus-visible:-outline-offset-2",
-                  isDrawer ? "h-11 w-11" : "h-8 w-8",
+                  isDrawer ? "h-11 w-11" : "h-9 w-9",
                   isSectionActive && "focus-visible:outline-accent-ink",
                 ]}
                 aria-expanded={String(isSectionExpanded)}
@@ -122,7 +122,7 @@ const isDrawer = variant === "drawer";
                         class:list={[
                           isDrawer
                             ? "flex min-h-11 items-center py-2 pr-3 text-sm leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
-                            : "block py-1 pr-2 text-xs leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink",
+                            : "block py-1 pr-2 text-sm leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink",
                           isDrawer
                             ? heading.depth === 3
                               ? "pl-5"
@@ -165,7 +165,7 @@ const isDrawer = variant === "drawer";
                             class:list={[
                               isDrawer
                                 ? "flex min-h-11 flex-1 items-center px-3 py-2.5 text-base text-inherit focus-visible:-outline-offset-2"
-                                : "flex-1 px-1.5 py-1.5 text-sm text-inherit focus-visible:-outline-offset-2",
+                                : "flex-1 px-1.5 py-1.5 text-base text-inherit focus-visible:-outline-offset-2",
                               isChildActive && "focus-visible:outline-accent-ink",
                             ]}
                           >
@@ -177,7 +177,7 @@ const isDrawer = variant === "drawer";
                               type="button"
                               class:list={[
                                 "toc-toggle inline-flex shrink-0 items-center justify-center text-current focus-visible:-outline-offset-2",
-                                isDrawer ? "h-11 w-11" : "h-8 w-8",
+                                isDrawer ? "h-11 w-11" : "h-9 w-9",
                                 isChildActive && "focus-visible:outline-accent-ink",
                               ]}
                               aria-expanded={String(isChildActive)}
@@ -216,7 +216,7 @@ const isDrawer = variant === "drawer";
                                     class:list={[
                                       isDrawer
                                         ? "flex min-h-11 items-center py-2 pr-3 text-sm leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
-                                        : "block py-1 pr-2 text-xs leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink",
+                                        : "block py-1 pr-2 text-sm leading-snug text-ink-muted transition-colors hover:bg-control-hover hover:text-ink",
                                       isDrawer
                                         ? heading.depth === 3
                                           ? "pl-5"

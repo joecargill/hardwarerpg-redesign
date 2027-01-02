@@ -10,6 +10,7 @@ const playtest = defineCollection({
     title: z.string(),
     description: z.string().optional(),
     order: z.number().optional(),
+    wip: z.union([z.boolean(), z.string()]).optional(),
   }),
 });
 

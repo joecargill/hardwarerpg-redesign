@@ -5,7 +5,7 @@ order: 5
 
 > All prices are in Creds
 
-|                   |                                                                                                              |        |
+| Item              | Description                                                                                                  | Cost   |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ | ------ |
 | Ping (d4)         | Reveals tech networked with target.                                                                          | 1,000  |
 | Decoy (d4)        | Emits phantom audio alerts from target tech, diverting attention.                                            | 1,000  |

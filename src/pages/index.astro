@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import BrandLogo from "../components/BrandLogo.astro";
+import BrandLogoLockupBarlow from "../components/BrandLogoLockupBarlow.astro";
 import {
   LICENSE_URL,
   PLAYTEST_VERSION,
@@ -9,7 +9,7 @@ import {
 } from "../lib/rules-meta";
 
 const description =
-  "Hardware is a cyberpunk roleplaying game of survival in a dark future of criminals, corporations, opportunity, and a city that grinds away your humanity.";
+  "Hardware is a cyberpunk roleplaying game of survival in a dark future of criminals, corporations, and a city that grinds away your humanity.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -42,17 +42,19 @@ const jsonLd = {
   description={description}
   jsonLd={jsonLd}
 >
-  <section class="mx-auto flex max-w-4xl flex-col items-start px-4 py-16 sm:px-6 sm:py-24">
-    <p class="kicker mb-5">Cyberpunk Roleplaying · Playtest v0.4</p>
-    <h1 class="mb-6 text-ink">
-      <BrandLogo class="h-12 w-auto sm:h-16 md:h-20" />
-      <span class="sr-only">Hardware</span>
+  <section class="mx-auto flex max-w-6xl flex-col items-start px-4 py-16 sm:px-6 sm:py-24">
+    <h1 class="mb-6 w-full text-ink sm:w-auto">
+      <BrandLogoLockupBarlow class="h-auto w-full sm:w-[338px] md:w-[424px]" />
+      <span class="sr-only">Hardware — Cyberpunk Roleplaying</span>
     </h1>
-    <p class="mb-8 max-w-2xl text-lg leading-relaxed text-ink-muted sm:text-xl">
+    <p class="mb-4 max-w-2xl text-lg leading-relaxed text-ink-muted sm:text-xl">
       Hardware is a cyberpunk roleplaying game of survival in a dark future of
-      criminals, corporations, opportunity, and a city that grinds away your
-      humanity. Character generation is quick, scenarios are tense rewarding
-      careful planning, and combat is fast-paced, tactical and deadly.
+      criminals, corporations, and a city that grinds away your humanity.
+      Character generation is quick, and combat is fast-paced, tactical, and
+      deadly.
+    </p>
+    <p class="mb-8 max-w-2xl text-lg leading-relaxed text-ink-muted sm:text-xl">
+      What are you willing to sacrifice in order to make it?
     </p>
     <div class="flex flex-wrap items-center gap-3">
       <a href="/playtest/" class="btn-primary">

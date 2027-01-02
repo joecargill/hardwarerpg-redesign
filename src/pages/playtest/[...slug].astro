@@ -9,6 +9,7 @@ import {
 } from "../../lib/rules-nav";
 import {
   getRuleDescription,
+  getWipNotice,
   LICENSE_URL,
   PLAYTEST_VERSION,
   SITE_NAME,
@@ -45,6 +46,7 @@ const nextPage =
 
 const isIndexPage = isIndexEntry(entry);
 const description = getRuleDescription(entry);
+const wipNotice = getWipNotice(entry);
 const markdownHref = toMarkdownHref(entry);
 const canonicalUrl = new URL(currentHref, SITE_URL).href;
 const markdownCanonicalUrl = new URL(markdownHref, SITE_URL).href;
@@ -131,6 +133,8 @@ const jsonLd = {
   nextPage={nextPage}
   breadcrumbs={breadcrumbs}
   childCards={childCards}
+  isIndexPage={isIndexPage}
+  wipNotice={wipNotice}
 >
   <Content />
 </RulesLayout>
