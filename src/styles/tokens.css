@@ -13,6 +13,9 @@
   --ds-surface-well-light: oklch(0.965 0 0);
   --ds-surface-well-dark: oklch(0.24 0 0);
 
+  --ds-table-stripe-light: oklch(0.95 0 0);
+  --ds-table-stripe-dark: oklch(0.26 0 0);
+
   --ds-control-light: oklch(1 0 0);
   --ds-control-dark: oklch(0.21 0 0);
 
@@ -51,6 +54,7 @@
   --ds-surface: var(--ds-surface-light);
   --ds-surface-raised: var(--ds-surface-raised-light);
   --ds-surface-well: var(--ds-surface-well-light);
+  --ds-table-stripe: var(--ds-table-stripe-light);
   --ds-control: var(--ds-control-light);
   --ds-control-hover: var(--ds-control-hover-light);
   --ds-line: var(--ds-line-light);
@@ -68,6 +72,7 @@
     --ds-surface: var(--ds-surface-dark);
     --ds-surface-raised: var(--ds-surface-raised-dark);
     --ds-surface-well: var(--ds-surface-well-dark);
+    --ds-table-stripe: var(--ds-table-stripe-dark);
     --ds-control: var(--ds-control-dark);
     --ds-control-hover: var(--ds-control-hover-dark);
     --ds-line: var(--ds-line-dark);
@@ -86,6 +91,7 @@
     --ds-surface: light-dark(var(--ds-surface-light), var(--ds-surface-dark));
     --ds-surface-raised: light-dark(var(--ds-surface-raised-light), var(--ds-surface-raised-dark));
     --ds-surface-well: light-dark(var(--ds-surface-well-light), var(--ds-surface-well-dark));
+    --ds-table-stripe: light-dark(var(--ds-table-stripe-light), var(--ds-table-stripe-dark));
     --ds-control: light-dark(var(--ds-control-light), var(--ds-control-dark));
     --ds-control-hover: light-dark(var(--ds-control-hover-light), var(--ds-control-hover-dark));
     --ds-line: light-dark(var(--ds-line-light), var(--ds-line-dark));

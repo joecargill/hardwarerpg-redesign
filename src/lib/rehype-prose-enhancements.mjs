@@ -84,6 +84,16 @@ function enhanceTable(tableNode, tableLabel) {
     }
   }
 
+  if (tbody && Array.isArray(tbody.children)) {
+    tbody.children = tbody.children.filter((node) => {
+      if (node.type !== "element" || node.tagName !== "tr") return true;
+      const cells = (node.children ?? []).filter(
+        (c) => c.type === "element" && (c.tagName === "td" || c.tagName === "th")
+      );
+      return cells.some((cell) => getText(cell).trim() !== "");
+    });
+  }
+
   const finalThead = children.find(
     (c) => c.type === "element" && c.tagName === "thead"
   );

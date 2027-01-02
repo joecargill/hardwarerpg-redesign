@@ -218,7 +218,7 @@
   }
 
   .rules-prose thead th {
-    background-color: var(--ds-surface-well);
+    background-color: var(--ds-control-hover);
     border-bottom: 1px solid var(--ds-line-strong);
     padding: 0.55rem 0.75rem;
     font-family: var(--font-mono);
@@ -231,7 +231,7 @@
   }
 
   .rules-prose tbody tr:nth-child(even) {
-    background-color: var(--ds-surface-raised);
+    background-color: var(--ds-table-stripe);
   }
 
   .rules-prose tbody td,
