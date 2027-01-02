@@ -22,7 +22,7 @@ const {
 const currentPath = Astro.url.pathname;
 const siteOrigin = Astro.site ?? new URL("https://hardwarerpg.com");
 const pageUrl = new URL(currentPath, siteOrigin).href;
-const ogImageUrl = new URL("/favicons/android-chrome-384x384.png", siteOrigin).href;
+const ogImageUrl = new URL("/favicons/android-chrome-512x512.png", siteOrigin).href;
 const serializedJsonLd = jsonLd
   ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
   : null;
