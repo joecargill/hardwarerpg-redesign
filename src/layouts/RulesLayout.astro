@@ -20,6 +20,7 @@ interface Props {
   nextPage: RulesNavItem | null;
   breadcrumbs: BreadcrumbItem[];
   childCards?: RulesNavItem[];
+  isIndexPage?: boolean;
 }
 
 const {
@@ -34,6 +35,7 @@ const {
   nextPage,
   breadcrumbs,
   childCards = [],
+  isIndexPage = false,
 } = Astro.props;
 ---
 <BaseLayout title={`${title} | Hardware`} description={description} ogType="article" jsonLd={jsonLd}>
@@ -101,7 +103,7 @@ const {
 
         <article class="rules-prose" data-pagefind-body>
           <header class="mb-7">
-            <h1 class="page-title-bar">
+            <h1 class={isIndexPage ? "page-title-index" : "page-title-bar"}>
               {title}
             </h1>
           </header>
@@ -113,13 +115,8 @@ const {
               <ul role="list" class="grid grid-cols-1 gap-3 pl-0 sm:grid-cols-2" style="list-style: none; padding-left: 0;">
                 {childCards.map((item) => (
                   <li style="margin-top: 0;">
-                    <a href={item.href} class="srd-card no-underline">
+                    <a href={item.href} class="index-card">
                       <span class="font-semibold text-ink">{item.title}</span>
-                      {item.children.length > 0 && (
-                        <span class="font-mono text-xs text-ink-muted">
-                          {item.children.length} subsections
-                        </span>
-                      )}
                     </a>
                   </li>
                 ))}
@@ -137,7 +134,7 @@ const {
             {prevPage ? (
               <a
                 href={prevPage.href}
-                class="srd-card"
+                class="pager-card"
               >
                 <span class="kicker">Previous</span>
                 <span class="font-semibold text-ink">{prevPage.title}</span>
@@ -149,7 +146,7 @@ const {
             {nextPage && (
               <a
                 href={nextPage.href}
-                class="srd-card sm:items-end sm:text-right"
+                class="pager-card sm:items-end sm:text-right"
               >
                 <span class="kicker">Next</span>
                 <span class="font-semibold text-ink">{nextPage.title}</span>

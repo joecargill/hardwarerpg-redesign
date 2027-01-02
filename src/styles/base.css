@@ -126,20 +126,67 @@
     background-color: var(--ds-control-hover);
   }
 
-  .srd-card {
+  .index-card {
+    --card-border-color: var(--ds-line-strong);
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0.875rem 1.125rem;
+    background-color: var(--ds-surface);
+    border: 2px solid var(--card-border-color);
+    border-left-width: 4px;
+    text-decoration: none;
+    color: var(--ds-ink);
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .index-card:hover {
+    background-color: var(--ds-control-hover);
+  }
+
+  @supports (corner-shape: bevel) {
+    .index-card {
+      border-bottom-right-radius: 10px;
+      corner-shape: bevel;
+    }
+  }
+
+  @supports not (corner-shape: bevel) {
+    .index-card {
+      --card-cut: 10px;
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--card-cut)),
+        calc(100% - var(--card-cut)) 100%,
+        0 100%
+      );
+      background-origin: border-box;
+      background-repeat: no-repeat;
+      background-position: bottom right;
+      background-size: calc(var(--card-cut) + 6px) calc(var(--card-cut) + 6px);
+      background-image: linear-gradient(
+        -45deg,
+        var(--card-border-color) 0,
+        var(--card-border-color) calc(var(--card-cut) * 0.7071 + 2px),
+        transparent calc(var(--card-cut) * 0.7071 + 2.5px)
+      );
+    }
+  }
+
+  .pager-card {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
     padding: 1rem 1.125rem;
     background-color: var(--ds-surface);
     border: 1px solid var(--ds-line);
-    border-left: 3px solid var(--ds-line-strong);
     text-decoration: none;
     color: var(--ds-ink);
     transition: background-color 120ms ease, border-color 120ms ease;
   }
 
-  .srd-card:hover {
+  .pager-card:hover {
     background-color: var(--ds-control-hover);
     border-color: var(--ds-line-strong);
   }
