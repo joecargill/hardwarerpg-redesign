@@ -31,7 +31,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
         <span class="sr-only">Hardware</span>
       </a>
 
-      <nav aria-label="Primary" class="hidden items-center gap-5 min-[960px]:flex">
+      <nav aria-label="Primary" class="hidden items-center gap-2 min-[960px]:flex">
         <div class="relative" data-nav-dropdown data-rules-dropdown>
           <a
             href="/playtest/"
@@ -42,7 +42,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
             aria-controls="header-rules-menu"
             aria-current={currentPath === "/playtest/" ? "page" : undefined}
             class:list={[
-              "inline-flex items-center px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
+              "inline-flex h-10 items-center px-3 font-mono text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
               isRulesRoute
                 ? "text-ink underline decoration-2 underline-offset-4"
                 : "text-ink-muted hover:text-ink",
@@ -88,7 +88,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="header-resources-menu"
-            class="inline-flex items-center px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+            class="inline-flex h-10 cursor-pointer items-center px-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
           >
             Resources
           </button>
@@ -144,7 +144,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
       aria-expanded="false"
       aria-controls="mobile-nav-drawer"
       aria-label="Open navigation menu"
-      class="col-start-2 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end text-ink hover:bg-control-hover sm:col-start-auto sm:row-start-auto min-[960px]:hidden"
+      class="col-start-2 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end text-ink hover:bg-control-hover sm:col-start-auto sm:row-start-auto sm:h-10 sm:w-10 min-[960px]:hidden"
     >
       <svg
         aria-hidden="true"

@@ -438,6 +438,21 @@ try {
       failures.push("[header 1280px] #header-rules-trigger chevron button should not exist");
     }
 
+    const navButtonHeights = await page.evaluate(() => {
+      const searchHeight = document.getElementById("site-search-input")?.getBoundingClientRect().height ?? 0;
+      const rulesHeight = document.getElementById("header-rules-link")?.getBoundingClientRect().height ?? 0;
+      const resourcesHeight = document.getElementById("header-resources-trigger")?.getBoundingClientRect().height ?? 0;
+      return { searchHeight, rulesHeight, resourcesHeight };
+    });
+    if (
+      Math.abs(navButtonHeights.rulesHeight - navButtonHeights.searchHeight) > 1 ||
+      Math.abs(navButtonHeights.resourcesHeight - navButtonHeights.searchHeight) > 1
+    ) {
+      failures.push(
+        `[header 1280px] Navbar button heights must match search bar: ${JSON.stringify(navButtonHeights)}`
+      );
+    }
+
     await page.hover("[data-rules-dropdown]");
     await page.waitForSelector("#header-rules-menu:not([hidden])");
 
