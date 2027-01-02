@@ -19,7 +19,7 @@ export const GET: APIRoute = async () => {
   const headerLines: string[] = [
     `# ${SITE_NAME} — Complete Playtest v${PLAYTEST_VERSION} Ruleset`,
     "",
-    `> Hardware is a cyberpunk tabletop roleplaying game of survival in a dark future of criminals, corporations, opportunity, and a city that grinds away your humanity.`,
+    `> Hardware is a cyberpunk tabletop roleplaying game of survival in a dark future of criminals, corporations, and a city that grinds away your humanity.`,
     "",
     `- Canonical Site: ${SITE_URL}/`,
     `- Index: ${SITE_URL}/llms.txt`,
