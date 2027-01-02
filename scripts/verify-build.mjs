@@ -41,6 +41,7 @@ const requiredArtifacts = [
   "sitemap-index.xml",
   "sitemap-0.xml",
   "favicon.ico",
+  "favicon.svg",
   "favicons/site.webmanifest",
   "_redirects",
 ];
