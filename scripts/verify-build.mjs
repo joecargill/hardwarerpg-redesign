@@ -33,6 +33,9 @@ const relFiles = allFiles.map((f) => path.relative(DIST_DIR, f).replace(/\\/g, "
 const requiredArtifacts = [
   "index.html",
   "404.html",
+  "robots.txt",
+  "llms.txt",
+  "llms-full.txt",
   "playtest/index.html",
   "pagefind/pagefind.js",
   "sitemap-index.xml",
@@ -80,6 +83,51 @@ if (fs.existsSync(pagefindEntryPath)) {
   }
 }
 
+// 2b. Validate robots.txt, llms.txt, llms-full.txt, and per-page .md files
+const robotsPath = path.join(DIST_DIR, "robots.txt");
+if (fs.existsSync(robotsPath)) {
+  const robots = fs.readFileSync(robotsPath, "utf8");
+  if (!/User-agent:\s*\*/i.test(robots) || !/Allow:\s*\//i.test(robots)) {
+    fail("robots.txt must allow all user-agents (User-agent: * / Allow: /).");
+  }
+  if (!/Sitemap:\s*https:\/\/hardwarerpg\.com\/sitemap-index\.xml/i.test(robots)) {
+    fail("robots.txt missing Sitemap: https://hardwarerpg.com/sitemap-index.xml.");
+  }
+}
+
+const forbiddenContentRe =
+  /\b(?:operation-arachne|burned-asset|pregen-characters|playtest-run-\d+)\b|rules\/playtest\/wip|AGENTS\.md|CONTRIBUTING\.md/i;
+
+for (const llmFile of ["llms.txt", "llms-full.txt"]) {
+  const llmPath = path.join(DIST_DIR, llmFile);
+  if (fs.existsSync(llmPath)) {
+    const content = fs.readFileSync(llmPath, "utf8");
+    if (content.trim().length < 100) {
+      fail(`${llmFile} is unexpectedly empty.`);
+    }
+    if (!content.includes("https://creativecommons.org/licenses/by-sa/4.0/")) {
+      fail(`${llmFile} missing CC-BY-SA 4.0 license URL.`);
+    }
+    if (forbiddenContentRe.test(content)) {
+      fail(`Forbidden leakage detected in ${llmFile}.`);
+    }
+  }
+}
+
+const mdFiles = relFiles.filter((rel) => rel.endsWith(".md"));
+if (mdFiles.length < 15) {
+  fail(`Expected at least 15 generated .md files in dist/playtest/, found ${mdFiles.length}.`);
+}
+for (const mdRel of mdFiles) {
+  const mdText = fs.readFileSync(path.join(DIST_DIR, mdRel), "utf8");
+  if (mdText.trimStart().startsWith("---")) {
+    fail(`${mdRel}: generated Markdown must not start with raw YAML frontmatter.`);
+  }
+  if (forbiddenContentRe.test(mdText)) {
+    fail(`${mdRel}: forbidden leakage detected.`);
+  }
+}
+
 // 3. HTML crawl: internal links, heading anchors, asset paths, and SRD markup invariants
 const htmlFiles = allFiles.filter((f) => f.endsWith(".html"));
 const idsByRoute = new Map();
@@ -101,8 +149,53 @@ for (const filePath of htmlFiles) {
   const html = fs.readFileSync(filePath, "utf8");
   const route = htmlFileToRoute(filePath);
 
-  // Rules pages must be indexed by Pagefind and have clean table headers
+  // Canonical, description, and JSON-LD checks for indexable pages
+  if (route !== "/404.html") {
+    if (!/<link\s+rel="canonical"\s+href="https:\/\/hardwarerpg\.com\//i.test(html)) {
+      fail(`${route}: missing <link rel="canonical">`);
+    }
+    if (!/<meta\s+name="description"\s+content="[^"]+"/i.test(html)) {
+      fail(`${route}: missing non-empty <meta name="description">`);
+    }
+    const ldMatch = html.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    if (!ldMatch) {
+      fail(`${route}: missing Schema.org JSON-LD script`);
+    } else {
+      try {
+        const parsed = JSON.parse(ldMatch[1]);
+        const serialized = JSON.stringify(parsed);
+        if (!serialized.includes("https://creativecommons.org/licenses/by-sa/4.0/")) {
+          fail(`${route}: JSON-LD missing CC-BY-SA 4.0 license URL`);
+        }
+      } catch (err) {
+        fail(`${route}: invalid JSON-LD (${err.message})`);
+      }
+    }
+  }
+
+  // Rules pages must be indexed by Pagefind, have clean table headers, and link alternate .md
   if (route.startsWith("/playtest/")) {
+    const altMdMatch = html.match(
+      /<link\s+rel="alternate"\s+type="text\/markdown"\s+href="([^"]+)"/i
+    );
+    if (!altMdMatch) {
+      fail(`${route}: missing <link rel="alternate" type="text/markdown">`);
+    } else {
+      const mdAssetRel = altMdMatch[1].replace(/^\/+/, "");
+      if (!fs.existsSync(path.join(DIST_DIR, mdAssetRel))) {
+        fail(`${route}: referenced alternate Markdown "${altMdMatch[1]}" missing from dist/`);
+      }
+    }
+
+    const llmsTxtPath = path.join(DIST_DIR, "llms.txt");
+    if (fs.existsSync(llmsTxtPath)) {
+      const llmsTxt = fs.readFileSync(llmsTxtPath, "utf8");
+      const canonicalRoute = `https://hardwarerpg.com${route}`;
+      if (!llmsTxt.includes(canonicalRoute)) {
+        fail(`llms.txt missing published route ${canonicalRoute}`);
+      }
+    }
+
     if (!html.includes("data-pagefind-body")) {
       fail(`${route}: missing data-pagefind-body on rules article`);
     }
