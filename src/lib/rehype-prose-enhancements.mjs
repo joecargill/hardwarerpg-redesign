@@ -135,7 +135,7 @@ function enhanceTable(tableNode, tableLabel) {
     (colCount >= 2 && isNumericOrDice(lastBodyCellText))
   ) {
     tableKind = "price";
-  } else if (colCount === 2 && !finalThead) {
+  } else if (colCount === 2) {
     tableKind = "key-value";
   }
 
