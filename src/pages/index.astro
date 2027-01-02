@@ -1,10 +1,46 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BrandLogo from "../components/BrandLogo.astro";
+import {
+  LICENSE_URL,
+  PLAYTEST_VERSION,
+  SITE_NAME,
+  SITE_URL,
+} from "../lib/rules-meta";
+
+const description =
+  "Hardware is a cyberpunk roleplaying game of survival in a dark future of criminals, corporations, opportunity, and a city that grinds away your humanity.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description,
+      inLanguage: "en",
+      license: LICENSE_URL,
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": `${SITE_URL}/#ruleset`,
+      name: `${SITE_NAME} Playtest v${PLAYTEST_VERSION}`,
+      description,
+      url: `${SITE_URL}/playtest/`,
+      version: `Playtest ${PLAYTEST_VERSION}`,
+      inLanguage: "en",
+      license: LICENSE_URL,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+    },
+  ],
+};
 ---
 <BaseLayout
   title="Hardware | Cyberpunk Roleplaying"
-  description="Hardware is a cyberpunk roleplaying game of survival in a dark future of criminals, corporations, opportunity, and a city that grinds away your humanity."
+  description={description}
+  jsonLd={jsonLd}
 >
   <section class="mx-auto flex max-w-4xl flex-col items-start px-4 py-16 sm:px-6 sm:py-24">
     <p class="kicker mb-5">Cyberpunk Roleplaying · Playtest v0.4</p>

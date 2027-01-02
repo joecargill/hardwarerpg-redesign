@@ -12,6 +12,8 @@ interface Props {
   title: string;
   description?: string;
   currentHref: string;
+  markdownHref: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   root: RulesNavItem | null;
   sections: RulesNavItem[];
   prevPage: RulesNavItem | null;
@@ -24,6 +26,8 @@ const {
   title,
   description,
   currentHref,
+  markdownHref,
+  jsonLd,
   root,
   sections,
   prevPage,
@@ -32,7 +36,14 @@ const {
   childCards = [],
 } = Astro.props;
 ---
-<BaseLayout title={`${title} | Hardware`} description={description} ogType="article">
+<BaseLayout title={`${title} | Hardware`} description={description} ogType="article" jsonLd={jsonLd}>
+  <link
+    slot="head"
+    rel="alternate"
+    type="text/markdown"
+    href={markdownHref}
+    title={`${title} (Markdown)`}
+  />
   <slot name="head" slot="head" />
 
   <RulesToc

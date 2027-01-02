@@ -15,6 +15,9 @@ This guide covers Cloudflare Pages deployment, preview verification, and the zer
 > [!NOTE]
 > `terminal.hardwarerpg.com` is hosted separately and must remain untouched during all website deployments and DNS updates.
 
+> [!IMPORTANT]
+> Because the Hardware RPG ruleset is openly licensed under **CC-BY-SA 4.0**, ensure Cloudflare's **Block AI Scrapers and Crawlers** and **Managed `robots.txt`** overrides are **disabled** for `hardwarerpg.com` so `public/robots.txt`, `/llms.txt`, `/llms-full.txt`, and per-page `.md` endpoints remain accessible to search and AI agents.
+
 ---
 
 ## 2. Preview Deployment Verification (`hardwarerpg-redesign.pages.dev`)

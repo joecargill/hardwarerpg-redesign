@@ -9,6 +9,7 @@ interface Props {
   description?: string;
   ogType?: "website" | "article";
   noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -16,11 +17,15 @@ const {
   description,
   ogType = "website",
   noindex = false,
+  jsonLd,
 } = Astro.props;
 const currentPath = Astro.url.pathname;
 const siteOrigin = Astro.site ?? new URL("https://hardwarerpg.com");
 const pageUrl = new URL(currentPath, siteOrigin).href;
 const ogImageUrl = new URL("/favicons/android-chrome-384x384.png", siteOrigin).href;
+const serializedJsonLd = jsonLd
+  ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
+  : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -38,6 +43,7 @@ const ogImageUrl = new URL("/favicons/android-chrome-384x384.png", siteOrigin).h
     </script>
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {!noindex && <link rel="canonical" href={pageUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png" />
@@ -58,6 +64,9 @@ const ogImageUrl = new URL("/favicons/android-chrome-384x384.png", siteOrigin).h
     <meta name="twitter:title" content={title} />
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={ogImageUrl} />
+    {serializedJsonLd && (
+      <script type="application/ld+json" set:html={serializedJsonLd} />
+    )}
     <link
       rel="preload"
       href="/fonts/barlow-400.woff2"
