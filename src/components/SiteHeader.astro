@@ -43,7 +43,7 @@ const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}
             aria-controls="header-rules-menu"
             aria-current={currentPath === "/playtest/" ? "page" : undefined}
             class:list={[
-              "inline-flex h-10 items-center px-3 font-mono text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
+              "inline-flex h-10 items-center px-3 font-mono text-sm font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
               isRulesRoute
                 ? "text-ink underline decoration-2 underline-offset-4"
                 : "text-ink-muted hover:text-ink",
@@ -97,7 +97,7 @@ const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="header-resources-menu"
-            class="inline-flex h-10 cursor-pointer items-center px-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+            class="inline-flex h-10 cursor-pointer items-center px-3 font-mono text-sm font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
           >
             Resources
           </button>
