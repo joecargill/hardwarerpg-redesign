@@ -24,7 +24,7 @@
     font-weight: 700;
     letter-spacing: -0.01em;
     color: var(--ds-ink);
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: 7rem;
   }
 
   .rules-prose > h2:first-child {
@@ -41,7 +41,7 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ds-ink);
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: 7rem;
   }
 
   .rules-prose h4,
@@ -55,7 +55,13 @@
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--ds-ink-muted);
-    scroll-margin-top: 4.5rem;
+    scroll-margin-top: 7rem;
+  }
+
+  @media (min-width: 640px) {
+    .rules-prose :is(h2, h3, h4, h5) {
+      scroll-margin-top: 4.5rem;
+    }
   }
 
   .rules-prose :is(h2, h3, h4, h5) .heading-anchor {
