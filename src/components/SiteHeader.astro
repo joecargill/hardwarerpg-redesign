@@ -96,7 +96,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
             id="header-resources-menu"
             data-nav-menu
             hidden
-            class="absolute left-0 top-full z-50 w-56 pt-2"
+            class="absolute left-0 top-full z-50 w-68 pt-2"
           >
             <div class="border border-line-strong bg-surface-raised p-1.5 shadow-sm">
               <ul role="list" class="flex flex-col">
@@ -106,7 +106,8 @@ const isRulesRoute = currentPath.startsWith("/playtest");
                       href={item.href}
                       class="block px-3 py-1.5 text-sm text-ink-muted hover:bg-control-hover hover:text-ink"
                     >
-                      {item.label}
+                      <span>{item.label}</span>
+                      {item.note && <span class="text-ink-subtle"> {item.note}</span>}
                     </a>
                   </li>
                 ))}

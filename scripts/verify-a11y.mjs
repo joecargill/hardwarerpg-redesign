@@ -366,7 +366,9 @@ try {
     const hasTerminalInResources = await page.evaluate(() =>
       Boolean(
         Array.from(document.querySelectorAll("#mobile-resources-panel a")).find(
-          (a) => a.textContent?.trim() === "Terminal VTT"
+          (a) =>
+            a.textContent?.includes("Terminal VTT") &&
+            a.textContent?.includes("(Work in progress)")
         )
       )
     );
@@ -443,8 +445,12 @@ try {
 
     const resourcesExpandedOnHover = await page.getAttribute("#header-resources-trigger", "aria-expanded");
     const resourcesText = await page.textContent("#header-resources-menu");
-    if (resourcesExpandedOnHover !== "true" || !resourcesText?.includes("Terminal VTT")) {
-      failures.push(`[header 1280px] #header-resources-menu did not open with Terminal VTT`);
+    if (
+      resourcesExpandedOnHover !== "true" ||
+      !resourcesText?.includes("Terminal VTT") ||
+      !resourcesText?.includes("(Work in progress)")
+    ) {
+      failures.push(`[header 1280px] #header-resources-menu did not open with Terminal VTT (Work in progress)`);
     }
 
     await runAxeOnPage(page, "desktop-resources-dropdown-open [light, 1280px]", failures);
