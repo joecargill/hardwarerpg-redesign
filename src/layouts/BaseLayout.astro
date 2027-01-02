@@ -1,0 +1,73 @@
+---
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import MobileDrawer from "../components/MobileDrawer.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var t = localStorage.getItem("color-scheme");
+        if (t === "light" || t === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = t;
+        }
+      } catch (e) {}
+    </script>
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link
+      rel="preload"
+      href="/fonts/barlow-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/barlow-600.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-mono-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <div id="page-shell" class="flex min-h-dvh flex-col">
+      <a href="#main-content" class="skip-link">Skip to main content</a>
+      <SiteHeader currentPath={currentPath}>
+        <slot name="search" slot="search" />
+      </SiteHeader>
+      <main id="main-content" class="flex-1">
+        <slot />
+      </main>
+      <SiteFooter />
+    </div>
+    {Astro.slots.has("mobile-toc") ? (
+      <MobileDrawer currentPath={currentPath}>
+        <slot name="mobile-toc" slot="mobile-toc" />
+      </MobileDrawer>
+    ) : (
+      <MobileDrawer currentPath={currentPath} />
+    )}
+  </body>
+</html>

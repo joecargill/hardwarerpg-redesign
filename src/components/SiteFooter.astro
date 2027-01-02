@@ -1,0 +1,116 @@
+---
+---
+<footer
+  class="mt-auto border-t border-line bg-surface py-8 text-sm text-ink-muted"
+  data-pagefind-ignore
+>
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+    <div class="max-w-xl space-y-2">
+      <p class="kicker">License</p>
+      <p class="leading-relaxed">Written by Joe Cargill.</p>
+      <p class="leading-relaxed">
+        Hardware's rules text is adapted from{" "}<a
+          href="https://cairnrpg.com"
+          class="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-line-strong"
+        >Cairn</a>{" "}by Yochai Gal and licensed under{" "}<a
+          href="https://creativecommons.org/licenses/by-sa/4.0/"
+          class="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-line-strong"
+        >CC-BY-SA 4.0</a>.
+      </p>
+      <p class="leading-relaxed">
+        Website source on{" "}<a
+          href="https://github.com/joecargill/hardwarerpg-redesign"
+          class="underline decoration-line underline-offset-4 hover:text-ink hover:decoration-line-strong"
+        >GitHub</a>.
+      </p>
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-wider">
+      <div
+        role="group"
+        aria-label="Color scheme"
+        class="inline-flex items-center border border-line bg-surface p-0.5"
+        data-theme-switcher
+      >
+        {(["light", "dark"] as const).map((mode) => (
+          <button
+            type="button"
+            data-theme-option={mode}
+            aria-pressed="false"
+            class="min-h-8 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink aria-pressed:bg-accent aria-pressed:text-accent-ink"
+          >
+            {mode}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const THEME_KEY = "color-scheme";
+  const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function getStoredTheme(): "light" | "dark" | null {
+    try {
+      const value = localStorage.getItem(THEME_KEY);
+      if (value === "light" || value === "dark") return value;
+    } catch {
+      // Ignore storage access errors
+    }
+    return null;
+  }
+
+  function getEffectiveTheme(): "light" | "dark" {
+    return getStoredTheme() ?? (darkQuery.matches ? "dark" : "light");
+  }
+
+  function syncThemeButtons(mode: "light" | "dark") {
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-option]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.themeOption === mode));
+    });
+  }
+
+  function applyTheme(mode: "light" | "dark", persist = true) {
+    if (metaTheme) {
+      metaTheme.content = mode;
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, mode);
+      } catch {
+        // Ignore storage access errors
+      }
+    }
+    syncThemeButtons(mode);
+  }
+
+  syncThemeButtons(getEffectiveTheme());
+
+  document.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+      "[data-theme-option]"
+    );
+    if (!button) return;
+    const mode = button.dataset.themeOption;
+    if (mode === "light" || mode === "dark") {
+      applyTheme(mode, true);
+    }
+  });
+
+  darkQuery.addEventListener("change", () => {
+    if (!getStoredTheme()) {
+      syncThemeButtons(getEffectiveTheme());
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === THEME_KEY) {
+      const stored = getStoredTheme();
+      if (metaTheme) {
+        metaTheme.content = stored ?? "light dark";
+      }
+      syncThemeButtons(getEffectiveTheme());
+    }
+  });
+</script>

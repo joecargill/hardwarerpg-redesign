@@ -1,0 +1,197 @@
+---
+import { getCollection } from "astro:content";
+import BrandLogo from "./BrandLogo.astro";
+import { buildRulesNavTree } from "../lib/rules-nav";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const entries = await getCollection("playtest");
+const { sections } = buildRulesNavTree(entries);
+const isRulesRoute = currentPath.startsWith("/playtest");
+---
+<div
+  id="mobile-nav-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Site navigation"
+  hidden
+  class="fixed inset-0 z-50 bg-surface text-ink min-[960px]:hidden"
+  data-pagefind-ignore
+>
+  <div class="flex h-full flex-col">
+    <div class="flex h-14 shrink-0 items-center justify-between border-b border-line-strong px-4">
+      <a
+        href="/"
+        class="inline-flex min-h-11 items-center py-1 text-ink hover:opacity-80"
+        aria-label="Hardware RPG home"
+      >
+        <BrandLogo class="h-5 w-auto sm:h-6" />
+        <span class="sr-only">Hardware</span>
+      </a>
+      <button
+        type="button"
+        id="mobile-menu-close"
+        aria-label="Close navigation menu"
+        class="inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-control-hover"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-6 w-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+        >
+          <path d="M5 5l14 14M19 5l-14 14" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-5" data-drawer-scroll>
+      <div class="border-b border-line pb-3" data-mobile-rules>
+        <button
+          type="button"
+          id="mobile-rules-trigger"
+          aria-expanded={String(isRulesRoute)}
+          aria-controls="mobile-rules-panel"
+          class:list={[
+            "flex min-h-12 w-full items-center justify-between px-3 py-3 font-mono text-sm font-semibold uppercase tracking-wider",
+            currentPath === "/playtest/"
+              ? "bg-accent text-accent-ink hover:bg-accent-hover"
+              : "text-ink hover:bg-control-hover",
+          ]}
+        >
+          <span>Rules</span>
+          <svg
+            aria-hidden="true"
+            data-mobile-rules-chevron
+            class:list={[
+              "h-4 w-4 transition-transform",
+              isRulesRoute && "rotate-90",
+            ]}
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+          >
+            <path d="M6 4l4 4-4 4" />
+          </svg>
+        </button>
+
+        <div id="mobile-rules-panel" hidden={!isRulesRoute} class="mt-2 pl-1">
+          <slot name="mobile-toc">
+            <nav aria-label="Rules">
+              <ul role="list" class="flex flex-col gap-1">
+                {sections.map((section) => (
+                  <li>
+                    <a
+                      href={section.href}
+                      aria-current={currentPath === section.href ? "page" : undefined}
+                      class:list={[
+                        "flex min-h-11 items-center px-3 py-2.5 text-base",
+                        currentPath === section.href
+                          ? "bg-accent font-semibold text-accent-ink hover:bg-accent-hover"
+                          : "text-ink-muted hover:bg-control-hover hover:text-ink",
+                      ]}
+                    >
+                      {section.title}
+                    </a>
+                    {section.children.length > 0 && (
+                      <ul role="list" class="mt-1 ml-3 flex flex-col gap-1 border-l border-line pl-3">
+                        {section.children.map((child) => (
+                          <li>
+                            <a
+                              href={child.href}
+                              aria-current={currentPath === child.href ? "page" : undefined}
+                              class:list={[
+                                "flex min-h-11 items-center px-3 py-2.5 text-base",
+                                currentPath === child.href
+                                  ? "bg-accent font-semibold text-accent-ink hover:bg-accent-hover"
+                                  : "text-ink-muted hover:bg-control-hover hover:text-ink",
+                              ]}
+                            >
+                              {child.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </slot>
+        </div>
+      </div>
+
+      <div class="pt-3">
+        <a
+          href="https://terminal.hardwarerpg.com"
+          class="flex min-h-12 items-center px-3 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-ink-muted hover:bg-control-hover hover:text-ink"
+        >
+          Terminal VTT
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const drawer = document.getElementById("mobile-nav-drawer");
+  const openBtn = document.getElementById("mobile-menu-open");
+  const closeBtn = document.getElementById("mobile-menu-close");
+  const pageShell = document.getElementById("page-shell");
+  const mobileRulesTrigger = document.getElementById("mobile-rules-trigger");
+  const mobileRulesPanel = document.getElementById("mobile-rules-panel");
+  const mobileRulesChevron = drawer?.querySelector<SVGElement>("[data-mobile-rules-chevron]");
+
+  function openDrawer() {
+    if (!drawer || !openBtn) return;
+    drawer.hidden = false;
+    openBtn.setAttribute("aria-expanded", "true");
+    if (pageShell) pageShell.inert = true;
+    document.documentElement.style.overflow = "hidden";
+    closeBtn?.focus();
+
+    const active = drawer.querySelector<HTMLElement>(
+      '[aria-current="location"], [aria-current="page"]'
+    );
+    active?.scrollIntoView({ block: "center" });
+  }
+
+  function closeDrawer(restoreFocus = true) {
+    if (!drawer || !openBtn || drawer.hidden) return;
+    drawer.hidden = true;
+    openBtn.setAttribute("aria-expanded", "false");
+    if (pageShell) pageShell.inert = false;
+    document.documentElement.style.overflow = "";
+    if (restoreFocus) openBtn.focus();
+  }
+
+  openBtn?.addEventListener("click", openDrawer);
+  closeBtn?.addEventListener("click", () => closeDrawer(true));
+
+  mobileRulesTrigger?.addEventListener("click", () => {
+    if (!mobileRulesPanel) return;
+    const nextExpanded = mobileRulesTrigger.getAttribute("aria-expanded") !== "true";
+    mobileRulesTrigger.setAttribute("aria-expanded", String(nextExpanded));
+    mobileRulesPanel.hidden = !nextExpanded;
+    mobileRulesChevron?.classList.toggle("rotate-90", nextExpanded);
+  });
+
+  drawer?.addEventListener("click", (event) => {
+    const link = (event.target as HTMLElement | null)?.closest("a[href]");
+    if (link) {
+      closeDrawer(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && drawer && !drawer.hidden) {
+      closeDrawer(true);
+    }
+  });
+</script>

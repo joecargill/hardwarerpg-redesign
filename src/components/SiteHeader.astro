@@ -1,0 +1,171 @@
+---
+import { getCollection } from "astro:content";
+import BrandLogo from "./BrandLogo.astro";
+import { buildRulesNavTree } from "../lib/rules-nav";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const entries = await getCollection("playtest");
+const { sections } = buildRulesNavTree(entries);
+
+const isRulesRoute = currentPath.startsWith("/playtest");
+---
+<header
+  class="sticky top-0 z-40 border-b border-line-strong bg-surface/95 backdrop-blur-xs"
+  data-pagefind-ignore
+>
+  <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <div class="flex items-center gap-6">
+      <a
+        href="/"
+        class="inline-flex min-h-11 items-center py-1 text-ink hover:opacity-80 sm:min-h-0"
+        aria-label="Hardware RPG home"
+      >
+        <BrandLogo class="h-5 w-auto sm:h-6" />
+        <span class="sr-only">Hardware</span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden items-center gap-5 min-[960px]:flex">
+        <div class="relative" data-rules-dropdown>
+          <a
+            href="/playtest/"
+            id="header-rules-link"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="header-rules-menu"
+            aria-current={currentPath === "/playtest/" ? "page" : undefined}
+            class:list={[
+              "inline-flex items-center px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-control-hover",
+              isRulesRoute
+                ? "text-ink underline decoration-2 underline-offset-4"
+                : "text-ink-muted hover:text-ink",
+            ]}
+          >
+            Rules
+          </a>
+
+          <div
+            id="header-rules-menu"
+            hidden
+            class="absolute left-0 top-full z-50 w-60 pt-2"
+          >
+            <div class="border border-line-strong bg-surface-raised p-1.5 shadow-sm">
+              <ul role="list" class="flex flex-col">
+                {sections.map((section) => (
+                  <li>
+                    <a
+                      href={section.href}
+                      aria-current={currentPath === section.href ? "page" : undefined}
+                      class:list={[
+                        "block px-3 py-1.5 text-sm hover:bg-control-hover",
+                        currentPath === section.href
+                          ? "font-semibold text-ink underline underline-offset-4"
+                          : "text-ink-muted hover:text-ink",
+                      ]}
+                    >
+                      {section.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <a
+          href="https://terminal.hardwarerpg.com"
+          class="px-2 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink"
+        >
+          Terminal VTT
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <slot name="search" />
+
+      <button
+        type="button"
+        id="mobile-menu-open"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Open navigation menu"
+        class="inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-control-hover min-[960px]:hidden"
+      >
+        <svg
+          aria-hidden="true"
+          class="h-6 w-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const dropdown = document.querySelector<HTMLElement>("[data-rules-dropdown]");
+  const rulesLink = document.getElementById("header-rules-link");
+  const menu = document.getElementById("header-rules-menu");
+
+  let closeTimer: number | undefined;
+
+  function setMenuOpen(open: boolean) {
+    if (!rulesLink || !menu) return;
+    rulesLink.setAttribute("aria-expanded", String(open));
+    menu.hidden = !open;
+  }
+
+  if (dropdown && rulesLink && menu) {
+    dropdown.addEventListener("mouseenter", () => {
+      window.clearTimeout(closeTimer);
+      setMenuOpen(true);
+    });
+
+    dropdown.addEventListener("mouseleave", () => {
+      window.clearTimeout(closeTimer);
+      closeTimer = window.setTimeout(() => {
+        setMenuOpen(false);
+      }, 120);
+    });
+
+    dropdown.addEventListener("focusin", () => {
+      window.clearTimeout(closeTimer);
+      setMenuOpen(true);
+    });
+
+    rulesLink.addEventListener("click", (event) => {
+      if (window.matchMedia("(hover: none)").matches && menu.hidden) {
+        event.preventDefault();
+        setMenuOpen(true);
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!dropdown.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    });
+
+    dropdown.addEventListener("focusout", (event) => {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (nextTarget && !dropdown.contains(nextTarget)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && rulesLink.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        rulesLink.focus();
+      }
+    });
+  }
+</script>
