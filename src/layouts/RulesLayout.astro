@@ -62,7 +62,7 @@ const {
         aria-label="Ruleset contents"
         data-desktop-sidebar
         data-pagefind-ignore
-        class="hidden border-r border-line py-8 pr-5 min-[960px]:sticky min-[960px]:top-14 min-[960px]:block min-[960px]:max-h-[calc(100dvh-3.5rem)] min-[960px]:overflow-y-auto"
+        class="hidden py-8 pr-4 min-[960px]:sticky min-[960px]:top-14 min-[960px]:block min-[960px]:max-h-[calc(100dvh-3.5rem)] min-[960px]:overflow-y-auto"
       >
         <RulesToc
           root={root}
@@ -100,8 +100,8 @@ const {
         )}
 
         <article class="rules-prose" data-pagefind-body>
-          <header class="mb-8 border-b border-line pb-4">
-            <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <header class="mb-7">
+            <h1 class="page-title-bar">
               {title}
             </h1>
           </header>
@@ -131,7 +131,7 @@ const {
         <nav
           aria-label="Page pagination"
           data-pagefind-ignore
-          class="mt-12 border-t border-line pt-6"
+          class="mt-12"
         >
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {prevPage ? (

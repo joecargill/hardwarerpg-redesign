@@ -24,11 +24,12 @@ Do not use serif fonts (`font-serif`) anywhere in website views.
 
 - **Sharp `0px` corners:** All containers, cards, buttons, inputs, and tables use `0px` border radius (`--radius-outer: 0px`, `--radius-inner: 0px`). Do not use rounded corners or pills.
 - **Restrained framing:** Keep navigation, headers, and surrounding interface elements understated—avoid dense app-style boxed panels or heavy dashboard widgets around prose. Favor whitespace, hairline dividers (`--ds-line`), and subtle left-edge structural accents (`--ds-line-strong`) for index cards and active navigation states.
-- **Sparing Module Frame (`.panel-module`):** Reserve chamfered `0px` accents sparingly where they aid scannability without competing with prose.
-- **Border discipline:**
+- **Sparing Module Frame & Chamfered Page Title Bars:** Reserve 45-degree chamfered top-left corners (`clip-path: polygon(...)`) for rules page title bars (`H1` inverted monochrome bars) and `.panel-module` accents where they frame a page or module without competing with prose.
+- **Border & Divider Discipline:**
+  - Avoid redundant horizontal rules (such as dividers under page `<h1>` titles or above bordered navigation cards).
   - `--ds-line-strong` (`1px` or `2px`): header divider, active nav bar, primary buttons, form inputs, card left-accent.
-  - `--ds-line` (`1px`): table rules, sidebar divider, section dividers, subtle separators.
-  - Hover states use a neutral surface shift (`--ds-control-hover`); primary CTAs use inverted solid fills (`--ds-accent` / `--ds-accent-ink`).
+  - `--ds-line` (`1px`): section `H2` underlines, table rules, footer divider, subtle separators.
+  - Hover states use a neutral surface shift (`--ds-control-hover`); primary CTAs and page title bars use inverted solid fills (`--ds-accent` / `--ds-accent-ink`).
 
 ---
 
