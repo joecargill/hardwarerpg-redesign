@@ -5,8 +5,8 @@ order: 2
 
 > All prices are in Creds
 
-|                                                               |     |
-| ------------------------------------------------------------- | --- |
+| Item                                                          | Cost |
+| ------------------------------------------------------------- | ---- |
 | Medkit (x3, stabilise a dying target)                         | 100 |
 | Stimpak (x3, gain d6 Stamina, _deprived_ for an hour)         | 50  |
 | Neurodampers (ignore Max CTR cost of one cyberware for a day) | 500 |

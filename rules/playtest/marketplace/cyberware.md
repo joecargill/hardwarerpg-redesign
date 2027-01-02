@@ -7,7 +7,7 @@ order: 4
 
 ### Protection
 
-|                 |                                                                                                                                                         |        |
+| Item            | Description                                                                                                                                             | Cost   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Kinetic Barrier | (+1 Armor vs Ranged) Energy shield that slows high-speed projectiles. Immune to _shred_. **Trigger** (d4) to increase to +2 Armor until your next turn. | 4,000  |
 | Subdermal Armor | (+1 Armor, repairable) Reinforced plating under the skin.                                                                                               | 12,000 |
@@ -16,7 +16,7 @@ order: 4
 
 ### Weaponry
 
-|                          |                                                                                                                              |       |
+| Item                     | Description                                                                                                                  | Cost  |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Projectile Launch System | (d8, _blast_, _destructive_, _reload_) Arm-mounted grenade launcher. _Concealed_ inside arm until used. Uses explosive ammo. | 2,500 |
 | Molly Razors             | (d4+d4 _piercing_) Four centimeter long blades under fingernails. _Concealed_ inside hands until used.                       | 1,500 |
@@ -26,7 +26,7 @@ order: 4
 
 ### Enhancements
 
-|                      |                                                                                                                                                                             |         |
+| Item                 | Description                                                                                                                                                                 | Cost    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Smartlink            | Allows use of _smart_ weapons.                                                                                                                                              | 2,000   |
 | Reinforced Tendons   | Biomechanically augmented ligaments capable of absorbing extreme force. Avoid fall damage if landing on your feet. **Trigger** (d4) to launch into the air.                 | 2,000   |
@@ -48,7 +48,7 @@ order: 4
 
 > Installing has no impact on **Max CTR**
 
-|                 |                                                                                                   |       |
+| Item            | Description                                                                                       | Cost  |
 | --------------- | ------------------------------------------------------------------------------------------------- | ----- |
 | Cybernetic Limb | Robotic replacement for any appendages lost or damaged beyond repair. Offer no physical benefits. | 1,000 |
 | Synthetic Skin  | Artificial skin replacement in color or pattern of choice.                                        | 650   |

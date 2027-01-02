@@ -9,7 +9,7 @@ order: 1
 
 ### Armor
 
-|                                                    |        |
+| Item                                               | Cost   |
 | -------------------------------------------------- | ------ |
 | Riot Shield (+1 Armor)                             | 250    |
 | Helmet (+1 Armor)                                  | 250    |
@@ -20,7 +20,7 @@ order: 1
 
 ### Buffer
 
-|                                                   |        |
+| Item                                              | Cost   |
 | ------------------------------------------------- | ------ |
 | **Kuang MK.1**, Cyberdeck (+1 Buffer)             | 3,000  |
 | **Onosen VIII**, Cyberdeck (+2 Buffer)            | 15,000 |
@@ -31,7 +31,7 @@ order: 1
 
 ### Melee
 
-|                                                  |       |
+| Item                                             | Cost  |
 | ------------------------------------------------ | ----- |
 | Taser (1, _shock_)                               | 50    |
 | Brass Knuckles (d4)                              | 25    |
@@ -45,7 +45,7 @@ order: 1
 
 ### Handguns
 
-|                                                              |       |
+| Item                                                         | Cost  |
 | ------------------------------------------------------------ | ----- |
 | **CheapMart SelfGuard**, Pistol (d4, _unreliable_)           | 25    |
 | **EuroArms Directive**, Pistol (d4)                          | 100   |
@@ -62,7 +62,7 @@ order: 1
 
 ### Rifles
 
-|                                                                               |        |
+| Item                                                                          | Cost   |
 | ----------------------------------------------------------------------------- | ------ |
 | **CheapMart AutoShot**, Assault Rifle (d6, _bulky_, _autofire_, _unreliable_) | 300    |
 | **EuroArms Accord**, Assault Rifle (d6, _autofire_)                           | 1,000  |
@@ -77,17 +77,16 @@ order: 1
 
 ### Shotguns
 
-|                                                                                  |       |
+| Item                                                                             | Cost  |
 | -------------------------------------------------------------------------------- | ----- |
 | **SW Buckshot**, Double-barrel Shotgun (d8, _bulky_, _blast_, _reload_, _retro_) | 300   |
 | **EuroArms Veto**, Hand Shotgun (d4, _shred_)                                    | 600   |
 | **Onizuka Antibody**, Combat Shotgun (d8, _bulky_, _shred_)                      | 1,000 |
 | **Kuang AP.2**, Automatic Shotgun (d6, _bulky_, _autofire_, _shred_)             | 1,500 |
-|                                                                                  |       |
 
 ### Explosives
 
-|                                                                                                  |        |
+| Item                                                                                             | Cost   |
 | ------------------------------------------------------------------------------------------------ | ------ |
 | **DEFTECH G1-Launcher**, Grenade Launcher (d8, _bulky_, _blast_, _destructive_, _reload_)        | 2,500  |
 | **DEFTECH N31-Lancer**, Rocket Launcher (d12, _bulky_, _blast_, _destructive_, _reload_, _slow_) | 15,000 |
@@ -98,7 +97,7 @@ order: 1
 
 ### Arrows
 
-|                                                                                |       |
+| Item                                                                           | Cost  |
 | ------------------------------------------------------------------------------ | ----- |
 | **SW Bullseye**, Compound Bow (d8, _bulky_, _quiet_, _retro_)                  | 1,000 |
 | **Onizuka Ghost**, Crossbow Sniper (d10, _bulky_, _quiet_, _retro_, _precise_) | 1,500 |
@@ -106,7 +105,7 @@ order: 1
 
 ### Attachments
 
-|                                                                                     |       |
+| Item                                                                                | Cost  |
 | ----------------------------------------------------------------------------------- | ----- |
 | Silencer (_quiet_)                                                                  | 100   |
 | **DEFTECH G2-Underbarrel**, Grenade Launcher (d6, _blast_, _destructive_, _reload_) | 1,000 |
@@ -115,8 +114,8 @@ order: 1
 
 #### Standard
 
-|           |     |
-| --------- | --- |
+| Item      | Cost |
+| --------- | ---- |
 | Handgun   | 25  |
 | Rifle     | 75  |
 | Shotgun   | 50  |
@@ -128,8 +127,8 @@ order: 1
 
 Applies special effects to a single attack with any firearm. One use is consumed per attack. 
 
-|                                             |     |
-| ------------------------------------------- | --- |
+| Item                                        | Cost |
+| ------------------------------------------- | ---- |
 | Explosive Mod (x3, _destructive_)           | 450 |
 | Armor Piercing Mod (x3, _piercing_)         | 600 |
 | Shredder Mod (x3, _shred_)                  | 300 |
