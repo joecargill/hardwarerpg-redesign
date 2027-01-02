@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import BrandLogo from "./BrandLogo.astro";
+import SiteSearch from "./SiteSearch.astro";
 import { buildRulesNavTree } from "../lib/rules-nav";
 
 interface Props {
@@ -17,7 +18,7 @@ const isRulesRoute = currentPath.startsWith("/playtest");
   class="sticky top-0 z-40 border-b border-line-strong bg-surface/95 backdrop-blur-xs"
   data-pagefind-ignore
 >
-  <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+  <div class="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-2 sm:flex sm:h-14 sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-0">
     <div class="flex items-center gap-6">
       <a
         href="/"
@@ -84,29 +85,29 @@ const isRulesRoute = currentPath.startsWith("/playtest");
       </nav>
     </div>
 
-    <div class="flex items-center gap-2 sm:gap-3">
-      <slot name="search" />
-
-      <button
-        type="button"
-        id="mobile-menu-open"
-        aria-expanded="false"
-        aria-controls="mobile-nav-drawer"
-        aria-label="Open navigation menu"
-        class="inline-flex h-11 w-11 items-center justify-center text-ink hover:bg-control-hover min-[960px]:hidden"
-      >
-        <svg
-          aria-hidden="true"
-          class="h-6 w-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-        >
-          <path d="M3 6h18M3 12h18M3 18h18" />
-        </svg>
-      </button>
+    <div class="col-span-2 row-start-2 w-full sm:col-span-1 sm:row-start-auto sm:ml-auto sm:w-auto">
+      <SiteSearch />
     </div>
+
+    <button
+      type="button"
+      id="mobile-menu-open"
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+      aria-label="Open navigation menu"
+      class="col-start-2 row-start-1 inline-flex h-11 w-11 items-center justify-center justify-self-end text-ink hover:bg-control-hover sm:col-start-auto sm:row-start-auto min-[960px]:hidden"
+    >
+      <svg
+        aria-hidden="true"
+        class="h-6 w-6"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+      >
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      </svg>
+    </button>
   </div>
 </header>
 

@@ -50,7 +50,7 @@ export function selectTocHeadings(
     .map((h) => ({
       depth: h.depth,
       slug: h.slug,
-      text: h.text,
+      text: h.text.replace(/#$/, "").trim(),
     }));
 }
 

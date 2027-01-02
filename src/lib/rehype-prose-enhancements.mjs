@@ -205,8 +205,16 @@ export default function rehypeProseEnhancements() {
                     className: ["heading-anchor"],
                     href: `#${id}`,
                     "aria-label": `Link to ${headingText}`,
+                    "data-pagefind-ignore": "",
                   },
-                  children: [{ type: "text", value: "#" }],
+                  children: [
+                    {
+                      type: "element",
+                      tagName: "span",
+                      properties: { "aria-hidden": "true" },
+                      children: [{ type: "text", value: "#" }],
+                    },
+                  ],
                 },
               ];
             }

@@ -1,0 +1,368 @@
+---
+---
+<search class="relative w-full sm:w-auto" data-site-search data-pagefind-ignore>
+  <label for="site-search-input" class="sr-only">Search playtest rules</label>
+  <div class="relative flex items-center">
+    <input
+      id="site-search-input"
+      type="search"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls="site-search-results"
+      aria-activedescendant=""
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Search rules..."
+      class="search-input min-h-11 w-full border border-line-strong bg-control px-2.5 text-base text-ink placeholder:text-ink-muted focus:outline-none sm:min-h-10 sm:w-64 sm:pr-12 sm:text-sm lg:w-76"
+    />
+    <kbd
+      data-search-kbd
+      aria-hidden="true"
+      class="pointer-events-none absolute right-2 hidden border border-line bg-surface-well px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-ink-muted sm:inline-flex"
+    >
+      ⌘K
+    </kbd>
+  </div>
+
+  <div
+    id="site-search-panel"
+    hidden
+    class="absolute inset-x-0 top-full z-50 mt-1.5 max-h-[min(24rem,calc(100dvh-7.5rem))] overflow-y-auto border border-line-strong bg-surface-raised shadow-sm sm:inset-x-auto sm:right-0 sm:w-96 sm:max-h-[min(24rem,calc(100dvh-5rem))]"
+  >
+    <div
+      id="site-search-status"
+      role="status"
+      aria-live="polite"
+      class="border-b border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted"
+    ></div>
+    <div
+      id="site-search-results"
+      role="listbox"
+      aria-label="Search results"
+      class="divide-y divide-line"
+    ></div>
+  </div>
+</search>
+
+<style>
+  .search-input::-webkit-search-cancel-button,
+  .search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  #site-search-results a[role="option"][aria-selected="true"] {
+    background-color: var(--ds-control-hover);
+    border-left: 2px solid var(--ds-line-strong);
+  }
+
+  #site-search-results :global(mark) {
+    background-color: var(--ds-selection-bg);
+    color: var(--ds-ink);
+    font-weight: 600;
+    padding: 0 0.125rem;
+  }
+</style>
+
+<script>
+  interface PagefindResultData {
+    url: string;
+    excerpt?: string;
+    meta?: {
+      title?: string;
+    };
+  }
+
+  interface PagefindSearchResult {
+    data: () => Promise<PagefindResultData>;
+  }
+
+  interface PagefindModule {
+    init?: () => Promise<void>;
+    search: (query: string) => Promise<{ results: PagefindSearchResult[] }>;
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-site-search]");
+  const input = document.getElementById("site-search-input") as HTMLInputElement | null;
+  const kbdHint = root?.querySelector<HTMLElement>("[data-search-kbd]") ?? null;
+  const panel = document.getElementById("site-search-panel");
+  const statusEl = document.getElementById("site-search-status");
+  const resultsEl = document.getElementById("site-search-results");
+
+  if (root && input && panel && statusEl && resultsEl) {
+    const isApple =
+      typeof navigator !== "undefined" &&
+      /mac|iphone|ipad|ipod/i.test(
+        (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+          ?.platform ?? navigator.platform ?? ""
+      );
+
+    if (kbdHint && !isApple) {
+      kbdHint.textContent = "Ctrl K";
+    }
+
+    let pagefindPromise: Promise<PagefindModule | null> | null = null;
+    let debounceTimer: number | undefined;
+    let requestId = 0;
+    let activeIndex = -1;
+
+    function syncKbdVisibility() {
+      if (!kbdHint) return;
+      kbdHint.classList.toggle("sm:hidden", input.value.length > 0);
+    }
+
+    function openPanel() {
+      panel.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    function closePanel() {
+      panel.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.setAttribute("aria-activedescendant", "");
+      activeIndex = -1;
+    }
+
+    function getOptions(): HTMLAnchorElement[] {
+      return Array.from(resultsEl.querySelectorAll<HTMLAnchorElement>('a[role="option"]'));
+    }
+
+    function setActiveIndex(nextIndex: number) {
+      const options = getOptions();
+      if (options.length === 0) {
+        activeIndex = -1;
+        input.setAttribute("aria-activedescendant", "");
+        return;
+      }
+
+      const clamped =
+        ((nextIndex % options.length) + options.length) % options.length;
+      activeIndex = clamped;
+
+      options.forEach((opt, idx) => {
+        const selected = idx === clamped;
+        opt.setAttribute("aria-selected", String(selected));
+        if (selected) {
+          input.setAttribute("aria-activedescendant", opt.id);
+          opt.scrollIntoView({ block: "nearest" });
+        }
+      });
+    }
+
+    function loadPagefind(): Promise<PagefindModule | null> {
+      if (!pagefindPromise) {
+        const pagefindUrl = "/pagefind/pagefind.js";
+        pagefindPromise = import(/* @vite-ignore */ pagefindUrl)
+          .then(async (mod: PagefindModule) => {
+            await mod.init?.();
+            return mod;
+          })
+          .catch(() => null);
+      }
+      return pagefindPromise;
+    }
+
+    function appendSafeExcerpt(container: HTMLElement, rawHtml: string) {
+      const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+      const walk = (node: Node, target: Node) => {
+        for (const child of Array.from(node.childNodes)) {
+          if (child.nodeType === Node.TEXT_NODE) {
+            target.appendChild(document.createTextNode(child.textContent ?? ""));
+          } else if (
+            child.nodeType === Node.ELEMENT_NODE &&
+            (child as Element).tagName.toLowerCase() === "mark"
+          ) {
+            const mark = document.createElement("mark");
+            mark.textContent = child.textContent ?? "";
+            target.appendChild(mark);
+          } else if (child.hasChildNodes()) {
+            walk(child, target);
+          }
+        }
+      };
+      walk(doc.body, container);
+    }
+
+    function formatBreadcrumbPath(url: string): string {
+      const clean = url.replace(/^\/playtest\/?/, "").replace(/\/$/, "");
+      if (!clean) return "Playtest Overview";
+      return clean
+        .split("/")
+        .map((seg) =>
+          seg
+            .split("-")
+            .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ""))
+            .join(" ")
+        )
+        .join(" / ");
+    }
+
+    async function runSearch(query: string) {
+      const currentReq = ++requestId;
+      const trimmed = query.trim();
+
+      if (!trimmed) {
+        resultsEl.replaceChildren();
+        statusEl.textContent = "";
+        closePanel();
+        return;
+      }
+
+      statusEl.textContent = "Searching...";
+      openPanel();
+
+      const pf = await loadPagefind();
+      if (currentReq !== requestId) return;
+
+      if (!pf) {
+        resultsEl.replaceChildren();
+        statusEl.textContent = "Search index unavailable in dev until built.";
+        return;
+      }
+
+      const res = await pf.search(trimmed);
+      if (currentReq !== requestId) return;
+
+      const top = res.results.slice(0, 8);
+      const items = await Promise.all(top.map((r) => r.data()));
+      if (currentReq !== requestId) return;
+
+      resultsEl.replaceChildren();
+      activeIndex = -1;
+      input.setAttribute("aria-activedescendant", "");
+
+      if (items.length === 0) {
+        statusEl.textContent = "No matching rules";
+        return;
+      }
+
+      const total = res.results.length;
+      statusEl.textContent =
+        total === 1 ? "1 result" : `${total} ${total === 1 ? "result" : "results"}`;
+
+      items.forEach((item, idx) => {
+        const link = document.createElement("a");
+        link.id = `site-search-opt-${idx}`;
+        link.setAttribute("role", "option");
+        link.setAttribute("aria-selected", "false");
+        link.tabIndex = -1;
+        link.href = item.url;
+        link.className =
+          "block px-3 py-2.5 no-underline transition-colors hover:bg-control-hover";
+
+        const pathSpan = document.createElement("span");
+        pathSpan.className =
+          "block font-mono text-[11px] uppercase tracking-wider text-ink-muted";
+        pathSpan.textContent = formatBreadcrumbPath(item.url);
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "mt-0.5 block text-sm font-semibold text-ink";
+        titleSpan.textContent = item.meta?.title || "Rules";
+
+        link.append(pathSpan, titleSpan);
+
+        if (item.excerpt) {
+          const excerptSpan = document.createElement("span");
+          excerptSpan.className =
+            "mt-1 block text-xs leading-relaxed text-ink-muted";
+          appendSafeExcerpt(excerptSpan, item.excerpt);
+          link.appendChild(excerptSpan);
+        }
+
+        link.addEventListener("click", () => {
+          closePanel();
+        });
+
+        resultsEl.appendChild(link);
+      });
+    }
+
+    input.addEventListener("focus", () => {
+      void loadPagefind();
+      if (input.value.trim() && resultsEl.children.length > 0) {
+        openPanel();
+      }
+    });
+
+    root.addEventListener("click", () => {
+      void loadPagefind();
+    });
+
+    input.addEventListener("input", () => {
+      syncKbdVisibility();
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        void runSearch(input.value);
+      }, 120);
+    });
+
+    input.addEventListener("keydown", (event) => {
+      const options = getOptions();
+
+      if (event.key === "ArrowDown") {
+        if (options.length === 0) return;
+        event.preventDefault();
+        if (panel.hidden) openPanel();
+        setActiveIndex(activeIndex < 0 ? 0 : activeIndex + 1);
+        return;
+      }
+
+      if (event.key === "ArrowUp") {
+        if (options.length === 0) return;
+        event.preventDefault();
+        if (panel.hidden) openPanel();
+        setActiveIndex(activeIndex < 0 ? options.length - 1 : activeIndex - 1);
+        return;
+      }
+
+      if (event.key === "Enter") {
+        const target =
+          activeIndex >= 0 && options[activeIndex] ? options[activeIndex] : options[0];
+        if (target && !panel.hidden) {
+          event.preventDefault();
+          closePanel();
+          window.location.href = target.href;
+        }
+        return;
+      }
+
+      if (event.key === "Escape") {
+        if (!panel.hidden) {
+          event.preventDefault();
+          closePanel();
+        } else if (input.value) {
+          event.preventDefault();
+          input.value = "";
+          syncKbdVisibility();
+          resultsEl.replaceChildren();
+          statusEl.textContent = "";
+        }
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (
+        (event.metaKey || event.ctrlKey) &&
+        !event.altKey &&
+        event.key.toLowerCase() === "k"
+      ) {
+        event.preventDefault();
+        void loadPagefind();
+        input.focus();
+        input.select();
+        if (input.value.trim()) {
+          void runSearch(input.value);
+        }
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!root.contains(event.target as Node)) {
+        closePanel();
+      }
+    });
+
+    syncKbdVisibility();
+  }
+</script>
