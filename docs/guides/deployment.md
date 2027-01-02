@@ -24,7 +24,7 @@ This guide covers Cloudflare Pages deployment, preview verification, and the zer
 
 Before cutting over the custom domain, verify the Cloudflare Pages preview/production build on `*.pages.dev`:
 
-1. Confirm `GET /` renders the Hardware hero, self-hosted fonts, and `Light` / `Dark` footer theme toggle.
+1. Confirm `GET /` renders the Hardware hero, self-hosted fonts, and icon-only footer theme toggle.
 2. Confirm `GET /playtest/` and nested routes (e.g. `/playtest/marketplace/armory/`) render the two-column rules layout, expandable TOC, and aligned tables.
 3. Confirm Pagefind search (`⌘K` / `Ctrl K` or header input) lazy-loads `/pagefind/pagefind.js` and returns results without console errors.
 4. Confirm `GET /sitemap-index.xml`, `GET /favicon.ico`, `GET /favicons/site.webmanifest`, and `GET /nonexistent-route` (custom `404.html`) resolve with expected status codes and headers.

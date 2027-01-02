@@ -24,24 +24,36 @@
         >GitHub</a>.
       </p>
     </div>
-    <div class="flex shrink-0 flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-wider">
-      <div
-        role="group"
-        aria-label="Color scheme"
-        class="inline-flex items-center border border-line bg-surface p-0.5"
-        data-theme-switcher
+    <div class="flex shrink-0 items-center">
+      <button
+        type="button"
+        data-theme-toggle
+        aria-pressed="false"
+        aria-label="Switch theme"
+        title="Switch theme"
+        class="btn-secondary btn-icon shrink-0"
       >
-        {(["light", "dark"] as const).map((mode) => (
-          <button
-            type="button"
-            data-theme-option={mode}
-            aria-pressed="false"
-            class="min-h-8 px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-muted transition-colors hover:bg-control-hover hover:text-ink aria-pressed:bg-accent aria-pressed:text-accent-ink"
+        <span data-theme-icon="sun" class="theme-icon-sun">
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            {mode}
-          </button>
-        ))}
-      </div>
+            <path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zM10 7a3 3 0 100 6 3 3 0 000-6zM15.657 5.404a.75.75 0 10-1.06-1.06l-1.061 1.06a.75.75 0 001.06 1.061l1.06-1.061zM6.464 14.596a.75.75 0 10-1.06-1.06l-1.06 1.06a.75.75 0 001.06 1.06l1.06-1.06zM18 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0118 10zM5 10a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 015 10zM14.596 15.657a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.061 1.06l1.061 1.061zM5.404 6.464a.75.75 0 001.06-1.06l-1.06-1.061a.75.75 0 10-1.061 1.06l1.061 1.061z" />
+          </svg>
+        </span>
+        <span data-theme-icon="moon" class="theme-icon-moon">
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+          </svg>
+        </span>
+      </button>
     </div>
   </div>
 </footer>
@@ -61,41 +73,57 @@
     return null;
   }
 
+  function getSystemTheme(): "light" | "dark" {
+    return darkQuery.matches ? "dark" : "light";
+  }
+
   function getEffectiveTheme(): "light" | "dark" {
-    return getStoredTheme() ?? (darkQuery.matches ? "dark" : "light");
+    const content = metaTheme?.content;
+    if (content === "light" || content === "dark") return content;
+    return getStoredTheme() ?? getSystemTheme();
   }
 
   function syncThemeButtons(mode: "light" | "dark") {
-    document.querySelectorAll<HTMLButtonElement>("[data-theme-option]").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.themeOption === mode));
+    const isDark = mode === "dark";
+    const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+    document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
     });
   }
 
-  function applyTheme(mode: "light" | "dark", persist = true) {
-    if (metaTheme) {
-      metaTheme.content = mode;
-    }
-    if (persist) {
+  function toggleTheme() {
+    const next: "light" | "dark" = getEffectiveTheme() === "dark" ? "light" : "dark";
+    const matchesSystem = next === getSystemTheme();
+
+    if (matchesSystem) {
       try {
-        localStorage.setItem(THEME_KEY, mode);
+        localStorage.removeItem(THEME_KEY);
       } catch {
         // Ignore storage access errors
       }
+      if (metaTheme) metaTheme.content = "light dark";
+    } else {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore storage access errors
+      }
+      if (metaTheme) metaTheme.content = next;
     }
-    syncThemeButtons(mode);
+
+    syncThemeButtons(next);
   }
 
   syncThemeButtons(getEffectiveTheme());
 
   document.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
-      "[data-theme-option]"
+      "[data-theme-toggle]"
     );
     if (!button) return;
-    const mode = button.dataset.themeOption;
-    if (mode === "light" || mode === "dark") {
-      applyTheme(mode, true);
-    }
+    toggleTheme();
   });
 
   darkQuery.addEventListener("change", () => {

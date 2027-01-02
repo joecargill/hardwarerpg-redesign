@@ -35,7 +35,7 @@ Do not use serif fonts (`font-serif`) anywhere in website views.
 
 ## 3. Monochrome Tokens & Light/Dark Theming
 
-The site defaults to OS preference via `<meta name="color-scheme" content="light dark">` and `:root { color-scheme: light dark; }`. A footer `Light` / `Dark` toggle reflects the active OS preference initially, persists explicit selections to `localStorage`, and updates `<meta name="color-scheme">` in `<head>` before first paint (zero FOUC).
+The site defaults to OS preference via `<meta name="color-scheme" content="light dark">` and `:root { color-scheme: light dark; }`. An icon-only footer theme toggle (sun/moon icon button matching Terminal VTT) reflects the active OS preference initially, stores explicit overrides to `localStorage`, reverts to system default (`light dark`) when toggled back, and updates `<meta name="color-scheme">` in `<head>` before first paint (zero FOUC).
 
 | Semantic Token | Light Mode | Dark Mode | Usage |
 | :--- | :--- | :--- | :--- |

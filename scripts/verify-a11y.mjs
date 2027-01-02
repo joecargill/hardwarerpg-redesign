@@ -511,7 +511,7 @@ try {
     await context.close();
   }
 
-  // 5. Footer Light/Dark theme toggle checks (reflecting OS preference initially)
+  // 5. Footer icon-only theme toggle checks (reflecting OS preference initially)
   for (const scheme of SCHEMES) {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },
@@ -520,47 +520,79 @@ try {
     const page = await context.newPage();
     await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
 
-    const toggleState = await page.evaluate(() => {
-      const buttons = Array.from(
-        document.querySelectorAll("footer [data-theme-switcher] [data-theme-option]")
-      );
-      return buttons.map((b) => ({
-        mode: b.dataset.themeOption,
-        pressed: b.getAttribute("aria-pressed"),
-      }));
-    });
+    const readToggleState = () =>
+      page.evaluate(() => {
+        const buttons = Array.from(document.querySelectorAll("footer [data-theme-toggle]"));
+        const btn = buttons[0];
+        const sun = btn?.querySelector('[data-theme-icon="sun"]');
+        const moon = btn?.querySelector('[data-theme-icon="moon"]');
+        return {
+          count: buttons.length,
+          text: btn?.textContent?.trim() ?? null,
+          pressed: btn?.getAttribute("aria-pressed") ?? null,
+          label: btn?.getAttribute("aria-label") ?? null,
+          title: btn?.getAttribute("title") ?? null,
+          sunDisplay: sun ? getComputedStyle(sun).display : null,
+          moonDisplay: moon ? getComputedStyle(moon).display : null,
+          meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content") ?? null,
+          stored: localStorage.getItem("color-scheme"),
+        };
+      });
 
-    const expectedOther = scheme === "light" ? "dark" : "light";
+    const initialState = await readToggleState();
+    const initialIsDark = scheme === "dark";
+    const expectedInitialLabel = initialIsDark ? "Switch to light theme" : "Switch to dark theme";
+
     if (
-      toggleState.length !== 2 ||
-      toggleState.find((t) => t.mode === scheme)?.pressed !== "true" ||
-      toggleState.find((t) => t.mode === expectedOther)?.pressed !== "false"
+      initialState.count !== 1 ||
+      initialState.text !== "" ||
+      initialState.pressed !== String(initialIsDark) ||
+      initialState.label !== expectedInitialLabel ||
+      initialState.title !== expectedInitialLabel ||
+      (initialIsDark ? initialState.sunDisplay !== "none" : initialState.sunDisplay === "none") ||
+      (initialIsDark ? initialState.moonDisplay === "none" : initialState.moonDisplay !== "none") ||
+      initialState.meta !== "light dark" ||
+      initialState.stored !== null
     ) {
       failures.push(
-        `[theme ${scheme}] Expected 2 footer options with ${scheme} pressed=true, got ${JSON.stringify(toggleState)}`
+        `[theme ${scheme}] Initial icon-only toggle state mismatch: ${JSON.stringify(initialState)}`
       );
     }
 
-    await page.click(`footer [data-theme-option="${expectedOther}"]`);
-    const afterClick = await page.evaluate(() => ({
-      meta: document.querySelector('meta[name="color-scheme"]')?.getAttribute("content"),
-      pressedLight: document
-        .querySelector('footer [data-theme-option="light"]')
-        ?.getAttribute("aria-pressed"),
-      pressedDark: document
-        .querySelector('footer [data-theme-option="dark"]')
-        ?.getAttribute("aria-pressed"),
-    }));
+    const expectedOther = scheme === "light" ? "dark" : "light";
+    await page.click("footer [data-theme-toggle]");
+    const afterFirstClick = await readToggleState();
+    const firstClickIsDark = expectedOther === "dark";
+    const expectedFirstLabel = firstClickIsDark ? "Switch to light theme" : "Switch to dark theme";
 
-    const expectedLightPressed = expectedOther === "light" ? "true" : "false";
-    const expectedDarkPressed = expectedOther === "dark" ? "true" : "false";
     if (
-      afterClick.meta !== expectedOther ||
-      afterClick.pressedLight !== expectedLightPressed ||
-      afterClick.pressedDark !== expectedDarkPressed
+      afterFirstClick.meta !== expectedOther ||
+      afterFirstClick.stored !== expectedOther ||
+      afterFirstClick.pressed !== String(firstClickIsDark) ||
+      afterFirstClick.label !== expectedFirstLabel ||
+      afterFirstClick.title !== expectedFirstLabel ||
+      (firstClickIsDark ? afterFirstClick.sunDisplay !== "none" : afterFirstClick.sunDisplay === "none") ||
+      (firstClickIsDark ? afterFirstClick.moonDisplay === "none" : afterFirstClick.moonDisplay !== "none")
     ) {
       failures.push(
-        `[theme ${scheme}] Clicking ${expectedOther} did not update meta/aria-pressed: ${JSON.stringify(afterClick)}`
+        `[theme ${scheme}] First click did not override to ${expectedOther}: ${JSON.stringify(afterFirstClick)}`
+      );
+    }
+
+    await page.click("footer [data-theme-toggle]");
+    const afterSecondClick = await readToggleState();
+
+    if (
+      afterSecondClick.meta !== "light dark" ||
+      afterSecondClick.stored !== null ||
+      afterSecondClick.pressed !== String(initialIsDark) ||
+      afterSecondClick.label !== expectedInitialLabel ||
+      afterSecondClick.title !== expectedInitialLabel ||
+      (initialIsDark ? afterSecondClick.sunDisplay !== "none" : afterSecondClick.sunDisplay === "none") ||
+      (initialIsDark ? afterSecondClick.moonDisplay === "none" : afterSecondClick.moonDisplay !== "none")
+    ) {
+      failures.push(
+        `[theme ${scheme}] Second click did not revert to system default: ${JSON.stringify(afterSecondClick)}`
       );
     }
 

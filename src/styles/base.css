@@ -126,6 +126,53 @@
     background-color: var(--ds-control-hover);
   }
 
+  .btn-icon {
+    min-height: 0;
+    height: 2.5rem;
+    width: 2.5rem;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  @media (min-width: 640px) {
+    .btn-icon {
+      height: 2rem;
+      width: 2rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .btn-icon {
+      border: 1px solid ButtonBorder;
+    }
+  }
+
+  .theme-icon-sun {
+    display: inline-flex;
+  }
+
+  .theme-icon-moon {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-sun {
+      display: none;
+    }
+
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-moon {
+      display: inline-flex;
+    }
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun {
+    display: none;
+  }
+
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon {
+    display: inline-flex;
+  }
+
   .index-card {
     --card-border-color: var(--ds-card-border);
     display: flex;
